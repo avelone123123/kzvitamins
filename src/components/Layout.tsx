@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { useStore } from '../store/useStore';
 import CartDrawer from './CartDrawer';
 export default function Layout() {
-  const { fetchData, getCartCount, settings } = useStore();
+  const { fetchData, settings } = useStore();
   const [cartOpen, setCartOpen] = useState(false);
   const cartCount = useStore(s => s.cart.reduce((c, i) => c + i.quantity, 0));
   useEffect(() => {
