@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useStore } from '../store/useStore';
 import type { Product, Combo, SocialLink } from '../types';
-import { Plus, Trash2, Edit2, Package, Tag, Save, Lock, LogOut, Paintbrush, Link as LinkIcon } from 'lucide-react';
+import { Plus, Trash2, Edit2, Package, Tag, Save, Lock, LogOut, Paintbrush, Link as LinkIcon, CreditCard } from 'lucide-react';
+
 export default function Admin() {
   const { products, combos, addProduct, updateProduct, deleteProduct, addCombo, updateCombo, deleteCombo, isAuthenticated, login, logout, settings, updateSettings } = useStore();
   const [password, setPassword] = useState('');
@@ -18,10 +19,12 @@ export default function Admin() {
   const [heroTitle, setHeroTitle] = useState(settings.heroTitle);
   const [heroSubtitle, setHeroSubtitle] = useState(settings.heroSubtitle);
   const [footerText, setFooterText] = useState(settings.footerText);
+  const [donationAlertsUrl, setDonationAlertsUrl] = useState(settings.donationAlertsUrl || '');
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>(settings.socialLinks);
   const [newSocialName, setNewSocialName] = useState('');
   const [newSocialUrl, setNewSocialUrl] = useState('');
   const [newSocialIcon, setNewSocialIcon] = useState('');
+
   const handleSaveProduct = () => {
     if (!productForm.name || !productForm.price) return;
     if (editingProductId) {
@@ -64,6 +67,7 @@ export default function Admin() {
       heroSubtitle,
       footerText,
       socialLinks,
+      donationAlertsUrl,
     });
   };
   const addSocialLink = () => {
@@ -82,34 +86,35 @@ export default function Admin() {
   const removeSocialLink = (id: string) => {
     setSocialLinks(socialLinks.filter(l => l.id !== id));
   };
+
   if (!isAuthenticated) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-8 w-full max-w-md text-center">
-          <div className="w-16 h-16 bg-neutral-800 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Lock className="w-8 h-8 text-neutral-400" />
+        <div className="surface-card p-8 w-full max-w-md text-center">
+          <div className="w-16 h-16 bg-[#f5f5f4] rounded-full flex items-center justify-center mx-auto mb-6">
+            <Lock className="w-8 h-8 text-[var(--color-muted)]" />
           </div>
-          <h1 className="text-2xl font-bold mb-2">Вход в CRM</h1>
-          <p className="text-neutral-400 mb-8">Введите пароль администратора для доступа</p>
+          <h1 className="text-2xl font-bold text-[var(--color-ink)] mb-2">Вход в CRM</h1>
+          <p className="text-[var(--color-muted)] mb-8">Введите пароль администратора</p>
           <div className="space-y-4">
             <input
               type="password"
               value={password}
               onChange={e => { setPassword(e.target.value); setLoginError(false); }}
-              placeholder="Пароль"
-              className={`w-full bg-neutral-950 border ${loginError ? 'border-red-500' : 'border-neutral-800'} rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors`}
+              placeholder="Пароль (admin123)"
+              className={`input-field ${loginError ? '!border-[var(--color-danger)]' : ''}`}
               onKeyDown={e => {
                 if (e.key === 'Enter') {
                   if (!login(password)) setLoginError(true);
                 }
               }}
             />
-            {loginError && <p className="text-red-500 text-sm text-left">Неверный пароль</p>}
+            {loginError && <p className="text-[var(--color-danger)] text-sm text-left">Неверный пароль</p>}
             <button
               onClick={() => {
                 if (!login(password)) setLoginError(true);
               }}
-              className="w-full bg-white text-black hover:bg-neutral-200 py-3 rounded-xl font-bold transition-colors"
+              className="btn btn-primary w-full py-3"
             >
               Войти
             </button>
@@ -119,78 +124,79 @@ export default function Admin() {
     );
   }
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
         <div>
-          <h1 className="text-4xl font-bold mb-2">Управление магазином</h1>
-          <p className="text-neutral-400">Добавляйте товары и создавайте комбо-наборы</p>
+          <h1 className="text-3xl font-bold text-[var(--color-ink)] mb-2">Панель управления</h1>
+          <p className="text-[var(--color-muted)]">Управление товарами, комбо-наборами и настройками</p>
         </div>
-        <button onClick={logout} className="flex items-center gap-2 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 px-4 py-2 rounded-xl text-neutral-400 hover:text-white transition-colors font-medium">
+        <button onClick={logout} className="btn btn-secondary py-2">
           <LogOut className="w-4 h-4" />
           Выйти
         </button>
       </div>
-      <div className="flex gap-4 border-b border-neutral-800 pb-px overflow-x-auto">
+      <div className="flex gap-2 border-b border-[var(--color-border)] overflow-x-auto custom-scrollbar pb-px">
         <button
           onClick={() => setActiveTab('products')}
-          className={`pb-4 px-2 font-medium flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'products' ? 'border-white text-white' : 'border-transparent text-neutral-500 hover:text-neutral-300'}`}
+          className={`pb-4 px-3 font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'products' ? 'border-[var(--color-accent)] text-[var(--color-accent)]' : 'border-transparent text-[var(--color-muted)] hover:text-[var(--color-ink)]'}`}
         >
-          <Package className="w-5 h-5" />
+          <Package className="w-4 h-4" />
           Товары
         </button>
         <button
           onClick={() => setActiveTab('combos')}
-          className={`pb-4 px-2 font-medium flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'combos' ? 'border-white text-white' : 'border-transparent text-neutral-500 hover:text-neutral-300'}`}
+          className={`pb-4 px-3 font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'combos' ? 'border-[var(--color-accent)] text-[var(--color-accent)]' : 'border-transparent text-[var(--color-muted)] hover:text-[var(--color-ink)]'}`}
         >
-          <Tag className="w-5 h-5" />
+          <Tag className="w-4 h-4" />
           Комбо наборы
         </button>
         <button
           onClick={() => setActiveTab('settings')}
-          className={`pb-4 px-2 font-medium flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'settings' ? 'border-white text-white' : 'border-transparent text-neutral-500 hover:text-neutral-300'}`}
+          className={`pb-4 px-3 font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'settings' ? 'border-[var(--color-accent)] text-[var(--color-accent)]' : 'border-transparent text-[var(--color-muted)] hover:text-[var(--color-ink)]'}`}
         >
-          <Paintbrush className="w-5 h-5" />
+          <Paintbrush className="w-4 h-4" />
           Настройки сайта
         </button>
       </div>
+      
       {activeTab === 'products' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-1 bg-neutral-900 border border-neutral-800 rounded-3xl p-6 h-fit">
-            <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-1 surface-card p-6 h-fit">
+            <h2 className="text-lg font-bold text-[var(--color-ink)] mb-5">
               {editingProductId ? 'Редактировать товар' : 'Новый товар'}
             </h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Название</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Название</label>
                 <input
                   type="text"
                   value={productForm.name}
                   onChange={e => setProductForm({...productForm, name: e.target.value})}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors"
+                  className="input-field"
                   placeholder="Протеин Whey..."
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Категория</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Категория</label>
                 <input
                   type="text"
                   value={productForm.category}
                   onChange={e => setProductForm({...productForm, category: e.target.value})}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors"
-                  placeholder="Протеин, Креатин..."
+                  className="input-field"
+                  placeholder="Протеин, Витамины..."
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Цена (тг)</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Цена (₸)</label>
                 <input
                   type="number"
                   value={productForm.price || ''}
                   onChange={e => setProductForm({...productForm, price: Number(e.target.value)})}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors"
+                  className="input-field price"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Фото товара (загрузить с устройства)</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Фото товара</label>
                 <input
                   type="file"
                   accept="image/*"
@@ -204,94 +210,99 @@ export default function Admin() {
                       reader.readAsDataURL(file);
                     }
                   }}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-2 text-neutral-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-neutral-800 file:text-white hover:file:bg-neutral-700 focus:outline-none focus:border-white transition-colors cursor-pointer"
+                  className="w-full text-sm text-[var(--color-muted)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--color-accent-soft)] file:text-[var(--color-accent)] hover:file:bg-[#bbf7d0] cursor-pointer"
                 />
-                {productForm.imageUrl && <img src={productForm.imageUrl} alt="Preview" className="mt-2 h-20 w-20 object-cover rounded-xl border border-neutral-800" />}
+                {productForm.imageUrl && <img src={productForm.imageUrl} alt="Preview" className="mt-3 h-20 w-20 object-cover rounded-xl border border-[var(--color-border)]" />}
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Описание</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Описание</label>
                 <textarea
                   value={productForm.description}
                   onChange={e => setProductForm({...productForm, description: e.target.value})}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors min-h-[100px]"
+                  className="input-field min-h-[100px] resize-y"
                 ></textarea>
               </div>
               <button
                 onClick={handleSaveProduct}
-                className="w-full bg-white text-black hover:bg-neutral-200 py-3 rounded-xl font-bold flex justify-center items-center gap-2 transition-colors mt-6"
+                className="btn btn-primary w-full"
               >
-                {editingProductId ? <Save className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                {editingProductId ? <Save className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 {editingProductId ? 'Сохранить' : 'Добавить'}
               </button>
               {editingProductId && (
                 <button
                   onClick={() => { setEditingProductId(null); setProductForm({ name: '', description: '', price: 0, imageUrl: '', category: '' }); }}
-                  className="w-full bg-neutral-800 text-white hover:bg-neutral-700 py-3 rounded-xl font-medium transition-colors"
+                  className="btn btn-secondary w-full"
                 >
                   Отмена
                 </button>
               )}
             </div>
           </div>
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-3">
             {products.map(p => (
-              <div key={p.id} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 flex gap-4 items-center">
-                <div className="w-16 h-16 rounded-xl overflow-hidden bg-neutral-800 flex-shrink-0">
+              <div key={p.id} className="surface-card p-4 flex gap-4 items-center">
+                <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#f5f5f4] flex-shrink-0">
                   {p.imageUrl ? (
                     <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-neutral-600 text-xs">Нет</div>
+                    <div className="w-full h-full flex items-center justify-center text-[var(--color-muted)] text-xs">Нет</div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-bold truncate">{p.name}</h3>
-                  <p className="text-neutral-400 text-sm truncate">{p.category} • {p.price} тг</p>
+                  <h3 className="font-bold text-[var(--color-ink)] truncate">{p.name}</h3>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-xs text-[var(--color-muted)]">{p.category}</span>
+                    <span className="w-1 h-1 rounded-full bg-[var(--color-border)]"></span>
+                    <span className="price text-sm font-bold">{p.price.toLocaleString()} ₸</span>
+                  </div>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => editProduct(p)} className="p-2 bg-neutral-800 hover:bg-neutral-700 text-white rounded-lg transition-colors">
+                  <button onClick={() => editProduct(p)} className="p-2 bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[var(--color-ink)] rounded-lg transition-colors">
                     <Edit2 className="w-4 h-4" />
                   </button>
-                  <button onClick={() => deleteProduct(p.id)} className="p-2 bg-red-900/30 hover:bg-red-600 text-red-500 hover:text-white rounded-lg transition-colors">
+                  <button onClick={() => deleteProduct(p.id)} className="p-2 bg-[#fef2f2] hover:bg-[#fee2e2] text-[var(--color-danger)] rounded-lg transition-colors">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
             ))}
             {products.length === 0 && (
-              <div className="text-center py-12 text-neutral-500 border border-dashed border-neutral-800 rounded-3xl">
-                Нет товаров
+              <div className="text-center py-12 text-[var(--color-muted)] border border-dashed border-[var(--color-border)] rounded-[var(--radius-card)]">
+                Нет добавленных товаров
               </div>
             )}
           </div>
         </div>
       )}
+
       {activeTab === 'combos' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-1 bg-neutral-900 border border-neutral-800 rounded-3xl p-6 h-fit">
-            <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-1 surface-card p-6 h-fit">
+            <h2 className="text-lg font-bold text-[var(--color-ink)] mb-5">
               {editingComboId ? 'Редактировать комбо' : 'Новое комбо'}
             </h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Название комбо</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Название комбо</label>
                 <input
                   type="text"
                   value={comboForm.name}
                   onChange={e => setComboForm({...comboForm, name: e.target.value})}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors"
+                  className="input-field"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Цена со скидкой (тг)</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Цена со скидкой (₸)</label>
                 <input
                   type="number"
                   value={comboForm.discountPrice || ''}
                   onChange={e => setComboForm({...comboForm, discountPrice: Number(e.target.value)})}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors"
+                  className="input-field price"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Фото комбо (загрузить с устройства)</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Фото комбо</label>
                 <input
                   type="file"
                   accept="image/*"
@@ -305,69 +316,70 @@ export default function Admin() {
                       reader.readAsDataURL(file);
                     }
                   }}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-2 text-neutral-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-neutral-800 file:text-white hover:file:bg-neutral-700 focus:outline-none focus:border-white transition-colors cursor-pointer"
+                  className="w-full text-sm text-[var(--color-muted)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--color-accent-soft)] file:text-[var(--color-accent)] hover:file:bg-[#bbf7d0] cursor-pointer"
                 />
-                {comboForm.imageUrl && <img src={comboForm.imageUrl} alt="Preview" className="mt-2 h-20 w-20 object-cover rounded-xl border border-neutral-800" />}
+                {comboForm.imageUrl && <img src={comboForm.imageUrl} alt="Preview" className="mt-3 h-20 w-20 object-cover rounded-xl border border-[var(--color-border)]" />}
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-2">Выберите товары для комбо</label>
-                <div className="space-y-2 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-2">Выберите товары для комбо</label>
+                <div className="space-y-2 max-h-48 overflow-y-auto pr-2 custom-scrollbar bg-[#fafaf9] p-3 rounded-[var(--radius-button)] border border-[var(--color-border)]">
                   {products.map(p => (
-                    <label key={p.id} className="flex items-center gap-3 p-2 hover:bg-neutral-800 rounded-lg cursor-pointer transition-colors">
+                    <label key={p.id} className="flex items-center gap-3 p-2 hover:bg-[#f5f5f4] rounded-lg cursor-pointer transition-colors">
                       <input
                         type="checkbox"
                         checked={comboForm.productIds?.includes(p.id) || false}
                         onChange={() => toggleProductInCombo(p.id)}
-                        className="w-4 h-4 rounded border-neutral-700 text-white bg-neutral-900 focus:ring-0 focus:ring-offset-0 accent-white"
+                        className="w-4 h-4 rounded border-[var(--color-border)] text-[var(--color-accent)] focus:ring-[var(--color-accent)]"
                       />
-                      <span className="text-sm">{p.name}</span>
+                      <span className="text-sm font-medium text-[var(--color-ink)]">{p.name}</span>
                     </label>
                   ))}
+                  {products.length === 0 && <p className="text-sm text-[var(--color-muted)]">Нет товаров в каталоге</p>}
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Описание</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Описание</label>
                 <textarea
                   value={comboForm.description}
                   onChange={e => setComboForm({...comboForm, description: e.target.value})}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors min-h-[80px]"
+                  className="input-field min-h-[80px]"
                 ></textarea>
               </div>
               <button
                 onClick={handleSaveCombo}
-                className="w-full bg-white text-black hover:bg-neutral-200 py-3 rounded-xl font-bold flex justify-center items-center gap-2 transition-colors mt-6"
+                className="btn btn-primary w-full"
               >
-                {editingComboId ? <Save className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                {editingComboId ? <Save className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 {editingComboId ? 'Сохранить' : 'Создать комбо'}
               </button>
               {editingComboId && (
                 <button
                   onClick={() => { setEditingComboId(null); setComboForm({ name: '', description: '', discountPrice: 0, imageUrl: '', productIds: [] }); }}
-                  className="w-full bg-neutral-800 text-white hover:bg-neutral-700 py-3 rounded-xl font-medium transition-colors"
+                  className="btn btn-secondary w-full"
                 >
                   Отмена
                 </button>
               )}
             </div>
           </div>
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-3">
             {combos.map(c => (
-              <div key={c.id} className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 flex gap-4 items-center">
-                <div className="w-20 h-20 rounded-xl overflow-hidden bg-neutral-800 flex-shrink-0">
+              <div key={c.id} className="surface-card p-4 flex gap-4 items-center">
+                <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#f5f5f4] flex-shrink-0">
                   {c.imageUrl ? (
                     <img src={c.imageUrl} alt={c.name} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-neutral-600 text-xs">Нет</div>
+                    <div className="w-full h-full flex items-center justify-center text-[var(--color-muted)] text-xs">Нет</div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-lg truncate">{c.name}</h3>
-                  <p className="text-neutral-400 text-sm mb-1">{c.discountPrice} тг</p>
-                  <div className="flex gap-1 flex-wrap">
+                  <h3 className="font-bold text-[var(--color-ink)] text-base truncate mb-1">{c.name}</h3>
+                  <p className="price text-[var(--color-ink)] text-sm mb-2 font-bold">{c.discountPrice.toLocaleString()} ₸</p>
+                  <div className="flex gap-1.5 flex-wrap">
                     {c.productIds.map(id => {
                       const product = products.find(p => p.id === id);
                       return product ? (
-                        <span key={id} className="text-xs bg-neutral-800 text-neutral-300 px-2 py-1 rounded-md">
+                        <span key={id} className="text-[10px] font-bold uppercase tracking-wider bg-[#f5f5f4] text-[var(--color-muted)] px-2 py-1 rounded-md">
                           {product.name}
                         </span>
                       ) : null;
@@ -375,91 +387,111 @@ export default function Admin() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => editCombo(c)} className="p-2 bg-neutral-800 hover:bg-neutral-700 text-white rounded-lg transition-colors">
+                  <button onClick={() => editCombo(c)} className="p-2 bg-[#f5f5f4] hover:bg-[#e7e5e4] text-[var(--color-ink)] rounded-lg transition-colors">
                     <Edit2 className="w-4 h-4" />
                   </button>
-                  <button onClick={() => deleteCombo(c.id)} className="p-2 bg-red-900/30 hover:bg-red-600 text-red-500 hover:text-white rounded-lg transition-colors">
+                  <button onClick={() => deleteCombo(c.id)} className="p-2 bg-[#fef2f2] hover:bg-[#fee2e2] text-[var(--color-danger)] rounded-lg transition-colors">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
             ))}
             {combos.length === 0 && (
-              <div className="text-center py-12 text-neutral-500 border border-dashed border-neutral-800 rounded-3xl">
+              <div className="text-center py-12 text-[var(--color-muted)] border border-dashed border-[var(--color-border)] rounded-[var(--radius-card)]">
                 Нет комбо-наборов
               </div>
             )}
           </div>
         </div>
       )}
+
       {activeTab === 'settings' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6">
-            <h2 className="text-xl font-bold mb-6">Тексты на главной</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="surface-card p-6">
+            <h2 className="text-lg font-bold text-[var(--color-ink)] mb-5">Тексты на главной</h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Заголовок (Hero)</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Заголовок (Hero)</label>
                 <input
                   type="text"
                   value={heroTitle}
                   onChange={e => setHeroTitle(e.target.value)}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors"
+                  className="input-field"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Подзаголовок</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Подзаголовок</label>
                 <textarea
                   value={heroSubtitle}
                   onChange={e => setHeroSubtitle(e.target.value)}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors min-h-[80px]"
+                  className="input-field min-h-[80px]"
                 ></textarea>
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Текст в футере</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Текст в футере</label>
                 <input
                   type="text"
                   value={footerText}
                   onChange={e => setFooterText(e.target.value)}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors"
+                  className="input-field"
                 />
+              </div>
+            </div>
+            
+            <h2 className="text-lg font-bold text-[var(--color-ink)] mb-5 mt-8 flex items-center gap-2">
+              <CreditCard className="w-5 h-5 text-[#f97316]" />
+              Оплата DonationAlerts
+            </h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Ссылка на донат (DonationAlerts)</label>
+                <input
+                  type="url"
+                  value={donationAlertsUrl}
+                  onChange={e => setDonationAlertsUrl(e.target.value)}
+                  className="input-field"
+                  placeholder="https://www.donationalerts.com/r/kzvitamins"
+                />
+                <p className="text-xs text-[var(--color-muted)] mt-1.5">Если заполнено, в корзине появится кнопка онлайн-оплаты через DonationAlerts (карты, крипта).</p>
               </div>
               <button
                 onClick={handleSaveSettings}
-                className="w-full bg-white text-black hover:bg-neutral-200 py-3 rounded-xl font-bold flex justify-center items-center gap-2 transition-colors mt-4"
+                className="btn btn-primary w-full mt-2"
               >
-                <Save className="w-5 h-5" />
+                <Save className="w-4 h-4" />
                 Сохранить настройки
               </button>
             </div>
           </div>
-          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6">
-            <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+          
+          <div className="surface-card p-6">
+            <h2 className="text-lg font-bold text-[var(--color-ink)] mb-5 flex items-center gap-2">
               <LinkIcon className="w-5 h-5" />
               Соцсети в футере
             </h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Название (Telegram, Instagram...)</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Название (Telegram, Instagram...)</label>
                 <input
                   type="text"
                   value={newSocialName}
                   onChange={e => setNewSocialName(e.target.value)}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors"
+                  className="input-field"
                   placeholder="Telegram"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Ссылка</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Ссылка</label>
                 <input
                   type="text"
                   value={newSocialUrl}
                   onChange={e => setNewSocialUrl(e.target.value)}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white transition-colors"
+                  className="input-field"
                   placeholder="https://t.me/kzvitamins"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-400 mb-1">Иконка (загрузить с устройства)</label>
+                <label className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Иконка</label>
                 <input
                   type="file"
                   accept="image/*"
@@ -473,43 +505,52 @@ export default function Admin() {
                       reader.readAsDataURL(file);
                     }
                   }}
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-2 text-neutral-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-neutral-800 file:text-white hover:file:bg-neutral-700 focus:outline-none focus:border-white transition-colors cursor-pointer"
+                  className="w-full text-sm text-[var(--color-muted)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--color-accent-soft)] file:text-[var(--color-accent)] hover:file:bg-[#bbf7d0] cursor-pointer"
                 />
-                {newSocialIcon && <img src={newSocialIcon} alt="Preview" className="mt-2 h-10 w-10 object-contain rounded-lg border border-neutral-800" />}
+                {newSocialIcon && <img src={newSocialIcon} alt="Preview" className="mt-2 h-10 w-10 object-contain rounded-lg border border-[var(--color-border)] bg-[#f5f5f4]" />}
               </div>
               <button
                 onClick={addSocialLink}
-                className="w-full bg-neutral-800 hover:bg-neutral-700 text-white py-3 rounded-xl font-bold flex justify-center items-center gap-2 transition-colors"
+                className="btn btn-secondary w-full"
               >
-                <Plus className="w-5 h-5" />
+                <Plus className="w-4 h-4" />
                 Добавить соцсеть
               </button>
-              <div className="space-y-3 mt-4">
+              
+              <div className="space-y-2 mt-6">
                 {socialLinks.map(link => (
-                  <div key={link.id} className="flex items-center gap-3 bg-neutral-950 border border-neutral-800 rounded-xl p-3">
-                    {link.iconUrl && (
+                  <div key={link.id} className="flex items-center gap-3 bg-[#fafaf9] border border-[var(--color-border)] rounded-xl p-3">
+                    {link.iconUrl ? (
                       <img src={link.iconUrl} alt={link.name} className="w-8 h-8 object-contain rounded-lg" />
+                    ) : (
+                      <div className="w-8 h-8 rounded-lg bg-[#f5f5f4] flex items-center justify-center text-xs font-bold text-[var(--color-muted)]">
+                        {link.name[0]}
+                      </div>
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm truncate">{link.name}</p>
-                      <p className="text-neutral-500 text-xs truncate">{link.url}</p>
+                      <p className="font-bold text-sm text-[var(--color-ink)] truncate">{link.name}</p>
+                      <p className="text-[var(--color-muted)] text-xs truncate">{link.url}</p>
                     </div>
                     <button
                       onClick={() => removeSocialLink(link.id)}
-                      className="p-1.5 text-red-500 hover:bg-red-900/30 rounded-lg transition-colors flex-shrink-0"
+                      className="p-1.5 text-[var(--color-muted)] hover:bg-[#fef2f2] hover:text-[var(--color-danger)] rounded-lg transition-colors flex-shrink-0"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 ))}
+                {socialLinks.length === 0 && (
+                  <p className="text-sm text-[var(--color-muted)] text-center py-4">Нет добавленных соцсетей</p>
+                )}
               </div>
+              
               {socialLinks.length > 0 && (
                 <button
                   onClick={handleSaveSettings}
-                  className="w-full bg-white text-black hover:bg-neutral-200 py-3 rounded-xl font-bold flex justify-center items-center gap-2 transition-colors mt-4"
+                  className="btn btn-primary w-full mt-4"
                 >
-                  <Save className="w-5 h-5" />
-                  Сохранить всё
+                  <Save className="w-4 h-4" />
+                  Сохранить соцсети
                 </button>
               )}
             </div>

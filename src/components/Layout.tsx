@@ -1,44 +1,64 @@
-import { useState } from 'react';
-import { Outlet, Link } from 'react-router-dom';
 import { ShoppingBag, Settings, Phone, ShoppingCart } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useStore } from '../store/useStore';
 import CartDrawer from './CartDrawer';
 export default function Layout() {
   const { fetchData, settings } = useStore();
   const [cartOpen, setCartOpen] = useState(false);
-  const cartCount = useStore(s => s.cart.reduce((c, i) => c + i.quantity, 0));
+  const cartCount = useStore((state) => state.cart.reduce((count, item) => count + item.quantity, 0));
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith('/admin');
   useEffect(() => {
     fetchData();
   }, [fetchData]);
   return (
-    <div className="min-h-screen bg-neutral-900 text-neutral-100 font-sans flex flex-col">
-      <header className="sticky top-0 z-50 bg-neutral-950/80 backdrop-blur-md border-b border-neutral-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
+    <div className="min-h-screen bg-[var(--color-canvas)]">
+      <header className="sticky top-0 z-40 bg-[rgba(247,248,246,0.85)] backdrop-blur-lg border-b border-[var(--color-border)] pt-[env(safe-area-inset-top)]">
+        <div className="container-shell">
+          <div className="flex min-h-[72px] flex-wrap items-center justify-between gap-3 py-3 sm:h-[72px] sm:flex-nowrap sm:gap-6 sm:py-0">
             <Link to="/" className="flex items-center gap-3 group">
-              <img src="/logo.png" alt="kzvitamins" className="h-12 w-12 object-contain group-hover:scale-105 transition-transform" />
-              <span className="text-2xl font-black tracking-tight text-white uppercase bg-clip-text text-transparent bg-gradient-to-r from-white to-neutral-400">
-                kzvitamins
-              </span>
+              <img
+                src="/logo.png"
+                alt="KZVitamins"
+                className="h-11 w-11 rounded-xl object-cover border border-[var(--color-border)] bg-white shadow-sm"
+              />
+              <div>
+                <p className="text-[15px] font-extrabold uppercase tracking-[0.14em] text-[var(--color-ink)] group-hover:text-[var(--color-accent)] transition-colors">kzvitamins</p>
+                <p className="text-[11px] text-[var(--color-muted)] tracking-wide">спортивное питание</p>
+              </div>
             </Link>
-            <nav className="flex items-center gap-4 sm:gap-6">
-              <Link to="/" className="flex items-center gap-2 text-neutral-400 hover:text-white transition-colors font-medium">
-                <ShoppingBag className="w-5 h-5" />
+            <nav className="flex w-full items-center justify-between gap-1 sm:w-auto sm:justify-start sm:gap-2">
+              <Link
+                to="/"
+                className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-all ${
+                  !isAdmin
+                    ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
+                    : 'text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[rgba(0,0,0,0.03)]'
+                }`}
+              >
+                <ShoppingBag className="h-4 w-4" />
                 <span className="hidden sm:inline">Магазин</span>
               </Link>
-              <Link to="/admin" className="flex items-center gap-2 text-neutral-400 hover:text-white transition-colors font-medium">
-                <Settings className="w-5 h-5" />
-                <span className="hidden sm:inline">CRM Админка</span>
+              <Link
+                to="/admin"
+                className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-all ${
+                  isAdmin
+                    ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
+                    : 'text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[rgba(0,0,0,0.03)]'
+                }`}
+              >
+                <Settings className="h-4 w-4" />
+                <span className="hidden sm:inline">Админка</span>
               </Link>
               <button
                 onClick={() => setCartOpen(true)}
-                className="relative flex items-center gap-2 text-neutral-400 hover:text-white transition-colors font-medium"
+                className="relative flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[var(--color-muted)] transition-all hover:text-[var(--color-ink)] hover:bg-[rgba(0,0,0,0.03)]"
               >
-                <ShoppingCart className="w-5 h-5" />
+                <ShoppingCart className="h-4 w-4" />
                 <span className="hidden sm:inline">Корзина</span>
                 {cartCount > 0 && (
-                  <span className="absolute -top-2 -right-2 sm:-top-1 sm:-right-6 bg-green-500 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">
+                  <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--color-accent)] px-1 text-[10px] font-bold text-white">
                     {cartCount}
                   </span>
                 )}
@@ -47,44 +67,54 @@ export default function Layout() {
                 href="https://wa.me/77479513923"
                 target="_blank"
                 rel="noreferrer"
-                className="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-full font-semibold transition-all shadow-lg shadow-green-900/20 flex items-center gap-2"
+                className="btn btn-whatsapp ml-1 text-sm py-2 px-3 sm:px-4"
               >
-                <Phone className="w-4 h-4" />
-                <span className="hidden sm:inline">Связаться</span>
+                <Phone className="h-4 w-4" />
+                <span className="hidden sm:inline">WhatsApp</span>
+                <span className="sm:hidden">WA</span>
               </a>
             </nav>
           </div>
         </div>
       </header>
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
-        <Outlet />
+      <main className="py-10 sm:py-14">
+        <div className="container-shell">
+          <Outlet />
+        </div>
       </main>
-      <footer className="bg-neutral-950 border-t border-neutral-900 py-12">
-        <div className="max-w-7xl mx-auto px-4 text-center text-neutral-500">
-          <p className="font-medium text-lg text-white mb-2">kzvitamins</p>
-          {settings.socialLinks.length > 0 && (
-            <div className="flex justify-center gap-4 mb-6">
-              {settings.socialLinks.map(link => (
-                <a
-                  key={link.id}
-                  href={link.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex flex-col items-center gap-2 hover:text-white transition-colors"
-                >
-                  {link.iconUrl ? (
-                    <img src={link.iconUrl} alt={link.name} className="w-10 h-10 object-contain rounded-xl bg-neutral-900 p-1.5 border border-neutral-800 group-hover:border-neutral-600 transition-colors" />
-                  ) : (
-                    <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-neutral-800 group-hover:border-neutral-600 flex items-center justify-center text-xs font-bold text-neutral-400 transition-colors">
-                      {link.name.charAt(0)}
-                    </div>
-                  )}
-                  <span className="text-xs">{link.name}</span>
-                </a>
-              ))}
+      <footer className="border-t border-[var(--color-border)] bg-white py-12 pb-[max(3rem,env(safe-area-inset-bottom))]">
+        <div className="container-shell">
+          <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+            <div className="max-w-md">
+              <p className="text-[15px] font-extrabold uppercase tracking-[0.14em] text-[var(--color-ink)]">kzvitamins</p>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--color-muted)]">{settings.footerText}</p>
+              {settings.socialLinks.length > 0 && (
+                <div className="flex gap-3 mt-5">
+                  {settings.socialLinks.map(link => (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-border)] bg-white hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] transition-all"
+                      title={link.name}
+                    >
+                      {link.iconUrl ? (
+                        <img src={link.iconUrl} alt={link.name} className="h-4 w-4 object-contain" />
+                      ) : (
+                        <span className="text-xs font-bold text-[var(--color-muted)]">{link.name[0]}</span>
+                      )}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
-          <p>© {new Date().getFullYear()} Все права защищены. {settings.footerText}</p>
+            <div className="text-sm text-[var(--color-muted)] sm:text-right space-y-1">
+              <p>WhatsApp: +7 747 951 3923</p>
+              <p>Казахстан</p>
+              <p className="mt-3 text-xs">© {new Date().getFullYear()} kzvitamins</p>
+            </div>
+          </div>
         </div>
       </footer>
       <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />

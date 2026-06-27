@@ -5,6 +5,7 @@ export interface Product {
   price: number;
   imageUrl: string;
   category: string;
+  stock?: number;
 }
 export interface Combo {
   id: string;
@@ -29,4 +30,5 @@ export interface SiteSettings {
   heroSubtitle: string;
   footerText: string;
   socialLinks: SocialLink[];
+  donationAlertsUrl: string;
 }

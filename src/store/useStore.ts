@@ -4,9 +4,10 @@ import type { Product, Combo, CartItem, SiteSettings } from '../types';
 import { supabase } from '../lib/supabase';
 const defaultSettings: SiteSettings = {
   heroTitle: 'Топливо для твоих побед',
-  heroSubtitle: 'Оригинальное спортивное питание. Протеин, креатин и витамины для максимальных результатов.',
-  footerText: 'Спортивное питание высшего качества.',
+  heroSubtitle: 'Оригинальное спортивное питание и фармакология. Протеин, креатин, витамины для максимальных результатов.',
+  footerText: 'Спортивное питание и фармакология высшего качества. Доставка по Казахстану.',
   socialLinks: [],
+  donationAlertsUrl: '',
 };
 interface StoreState {
   products: Product[];
@@ -61,6 +62,7 @@ export const useStore = create<StoreState>()(
                 heroSubtitle: settingsData.heroSubtitle || defaultSettings.heroSubtitle,
                 footerText: settingsData.footerText || defaultSettings.footerText,
                 socialLinks: settingsData.socialLinks || [],
+                donationAlertsUrl: settingsData.donationAlertsUrl || '',
               }
             });
           }
@@ -140,6 +142,7 @@ export const useStore = create<StoreState>()(
             heroSubtitle: merged.heroSubtitle,
             footerText: merged.footerText,
             socialLinks: merged.socialLinks,
+            donationAlertsUrl: merged.donationAlertsUrl,
           });
         } catch (error) {
           console.error("Failed to update settings", error);
