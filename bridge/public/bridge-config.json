@@ -1,0 +1,20 @@
+{
+  "brandName": "KZVitamins",
+  "tagline": "Оригинальные препараты PHARMACOM LABS и HILMA BIOCARE. Проверка сырья методом хроматографии. Доставка по Казахстану.",
+  "noticeText": "Весь декабрь действует 10% скидка на всю линейку препаратов. Актуальный адрес магазина и все официальные контакты — на этой странице.",
+  "primaryShopUrl": "https://kzvitamins.com",
+  "backupShopUrl": "https://kzvitamins.shop",
+  "autoFallback": true,
+  "whatsappUrl": "https://wa.me/77479513923",
+  "whatsappLabel": "+7 747 951 3923",
+  "telegramShopUrl": "https://t.me/kzvitamins_shop",
+  "telegramBotUrl": "https://t.me/kzvitamins_pro_bot",
+  "instagramUrl": "https://instagram.com/kzvitamins",
+  "instagramHandle": "@kzvitamins",
+  "forumUrl": "https://chat.ashops.net/threads/13728",
+  "phone": "+7 747 951 3923",
+  "email": "",
+  "useSupabase": true,
+  "supabaseUrl": "https://ajfdeuqwuwrrtclmkdlj.supabase.co",
+  "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFqZmRldXF3dXdycnRjbG1rZGxqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjA1OTIsImV4cCI6MjExMjgzNjU5Mn0.14vvj4blp5Yi7syGZHEl4pV9nIIugRaPrPBF51EES_o"
+}

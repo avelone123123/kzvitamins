@@ -1,0 +1,54 @@
+# Журнал изменений проекта KZVitamins
+
+## [2026-12-14] Редизайн магазина, перенос на новый Supabase, SEO-пререндер и отдельная страничка-прокладка
+
+### 1. Новая база данных и Edge Functions (Supabase `ajfdeuqwuwrrtclmkdlj`)
+- Создан новый проект Supabase `kzvitamins` (`https://ajfdeuqwuwrrtclmkdlj.supabase.co`).
+- Применена миграция `init_kzvitamins_schema`:
+  - `products` (каталог с полями `slug`, `brand`, `goal`, `packing`, `dosage`, `composition`, `contraindications`, `variants`, `images`, `stock_status`, `is_hit`, `is_new`, `old_price`, `rating`, `reviews`)
+  - `combos`, `promo_codes` (добавлен промокод `DEC10` на -10%), `orders`, `stock_alerts`, `site_settings`, `bridge_settings`, `click_events`
+  - Настроены политики RLS (публичное чтение витрины, закрытый доступ к `orders` и изменению каталога).
+- Задеплоены две Edge Functions:
+  - `submit-order` — серверная проверка промокода и стоимости доставки, запись заказа с UTM-метками в `orders`, отправка уведомления в Telegram при наличии секретов `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID`.
+  - `admin-api` — защищённый паролем (`x-admin-password` / `ADMIN_PASSWORD`) CRUD для товаров, комбо, промокодов, заказов, настроек сайта и прокладки.
+- Перенесены и сохранены локально в `public/products/` все 25 актуальных товаров и их изображения с `api.kzvitamins.com` (для независимости от сторонних хранилищ).
+
+### 2. Основной магазин (`src/`)
+- `src/lib/supabase.ts` — переключен на проект `ajfdeuqwuwrrtclmkdlj`.
+- `src/types/index.ts`, `src/lib/mappers.ts`, `src/lib/utils.ts` — модели, мапперы БД, маска телефона `+7`, транслитерация slug, захват и сохранение UTM-меток, отправка событий аналитики (GA4 / Яндекс Метрика / Meta Pixel).
+- `src/store/useStore.ts` — расширенное хранилище: варианты товаров, промокоды, расчёт доставки, оформление заказа через Edge Function, подписка на поступление/скидку, учёт переходов.
+- `src/index.css` & `index.html` — обновлённая система стилей (тёмный Hero и блок доверия + светлые карточки каталога с акцентом `#0f766e`), мета-теги Open Graph на собственном домене, шрифт `Geist >= 16px`, цели нажатия `>= 44px`.
+- `src/components/Layout.tsx`, `CartDrawer.tsx`, `ProductCard.tsx`, `ProductModal.tsx`, `QuickBuyModal.tsx`, `DiscountPopup.tsx`:
+  - Верхняя акционная плашка (скидка 10% весь декабрь).
+  - Закреплённая шапка с логотипом, поиском, кнопкой Telegram (`@kzvitamins_pro_bot` / `t.me/kzvitamins_shop`), корзиной со счётчиком и мобильным меню.
+  - Боковая корзина с прогресс-баром бесплатной доставки, промокодом и кнопками оформления.
+  - Модальное окно быстрого заказа «в 1 клик» и окно промокода `DEC10`.
+- `src/pages/Home.tsx` — Hero с УТП, лента преимуществ, плитки категорий, вкладки «Хиты / Новинки / Весь выбор» (2 колонки на телефоне, 4 на ПК), блок комбо, тёмный блок доверия («Четыре аргумента»: PHARMACOM LABS, HILMA BIOCARE, хроматография, AnabolicShops), блок доставки.
+- `src/pages/Catalog.tsx` — поиск, сортировка и фильтры (категория, бренд, цель, цена, только в наличии) с мобильной шторкой.
+- `src/pages/ProductPage.tsx` — отдельные SEO-страницы `/product/:slug` с галереей до 5 фото, выбором варианта, статусом наличия и формой уведомления, вкладками описания/приёма/состава/отзывов, блоком «С этим покупают», JSON-LD `Schema.org/Product` и закреплённой нижней панелью на телефоне.
+- `src/pages/Checkout.tsx` — одностраничное оформление заказа без регистрации, маска `+7`, выбор доставки и оплаты (Kaspi / Карта / Crypto / Наличные), промокод, UTM-метки и страница «Спасибо».
+- `src/pages/InfoPage.tsx` — обязательные страницы `/delivery`, `/about`, `/contacts`, `/returns`, `/privacy`, `/offer`.
+- `src/pages/BridgePage.tsx` — встроенный маршрут `/go` (предпросмотр визитки).
+- `src/pages/Admin.tsx` — расширенная CRM: управление товарами, заказами и заявками (с UTM), промокодами, комбо, настройками сайта и вкладкой «Прокладка (Визитка)» со скачиванием `bridge-config.json`.
+
+### 3. Отдельная страничка-прокладка (`bridge/` и `vite.bridge.config.ts`)
+- Выделен автономный облегчённый пакет (`npm run build:bridge` -> `dist-bridge/`) без каталога и цен для деплоя на отдельный домен/хостинг.
+- Поддерживает управление как через Supabase (`bridge_settings` из админки), так и автономно через файл `bridge-config.json` + автоматический переход на запасное зеркало (`backupShopUrl`), проброс UTM-меток и учёт кликов.
+- Подготовлена одностраничная инструкция для заказчика: `BRIDGE_GUIDE.md`.
+
+### 4. SEO-пререндер (`scripts/prerender.mjs`)
+- При сборке (`npm run build`) автоматически генерирует `dist/sitemap.xml`, `dist/robots.txt` и статический HTML с мета-тегами, Open Graph и `Schema.org/Product` для главной, инфо-страниц и всех карточек товаров.
+
+### 5. Исправления после локального тестирования в Chrome
+- Перенесены базовые и компонентные классы (`btn`, `surface-card`, `input-field`, `tag`) в `@layer components` в `src/index.css`, чтобы Tailwind-утилиты (`lg:hidden`) работали корректно.
+- Уплотнена мобильная шапка в `src/components/Layout.tsx` для экранов 320–390 px без обрезки кнопок справа.
+- На `Home.tsx` добавлены плитки брендов (`Pharmacom Labs`, `Hilma Biocare`) для ровной сетки, а в `ProductPage.tsx` верхнее описание сокращено до краткого резюме, чтобы кнопки покупки были видны на первом экране.
+- Добавлен флаг `hasFetched` в `useStore.ts` и скелетон загрузки в `ProductPage.tsx`, чтобы при прямом открытии страницы товара не мигало «Товар не найден».
+- Промокоды (`promoCodes`) добавлены в `partialize` в `useStore.ts`, чтобы при перезагрузке страницы оформления заказа применённая скидка сразу отображалась без задержки.
+- В `vite.config.ts` включены `skipWaiting`, `clientsClaim`, `cleanupOutdatedCaches` и `navigateFallbackDenylist` для `/products/`, чтобы после обновления сайта сервис-воркер не кэшировал старую сборку.
+- Исправлена блокировка прокрутки колесом мыши в Chromium/Edge (`src/index.css`, `bridge/src/index.css`, `src/components/CartDrawer.tsx`): убраны `height: 100%` и `overflow-x: hidden` на `html`/`body` (оставлен только `overflow-x: clip` на `body` и добавлен `pointer-events-none` закрытой шторке корзины).
+
+### 6. Светлая клиническая палитра и логотипы брендов (без чёрных блоков)
+- Удалены все тяжёлые чёрные фоны (`#111214`, `obsidian-card`, `btn-dark`) в `src/index.css`, `Layout.tsx`, `Home.tsx`, `ProductCard.tsx`, `ProductModal.tsx`, `CartDrawer.tsx`, `DiscountPopup.tsx`, `ProductPage.tsx`, `Checkout.tsx`, `Admin.tsx`, `BridgePage.tsx` и `bridge/`.
+- Внедрена светлая чистая палитра (`#F7F8F6`, `#FFFFFF`, `#F1F7F6`, акцент `#0F766E` и тёплая акционная плашка) в соответствии с `DESIGN.md`.
+- В `Home.tsx` (Hero и плитки брендов) добавлены реальные логотипы производителей `src/assets/pharma_labs.jpeg` (Pharmacom Labs) и `src/assets/hilma.svg` (Hilma Biocare).
