@@ -1,5 +1,24 @@
 # Журнал изменений проекта KZVitamins
 
+## [2026-12-14 17:26 UTC] Деплой на GitHub и Vercel + конфиг маршрутизации
+
+### 1. Бэкап перед деплоем
+- **Репозиторий**: `https://github.com/avelone123123/kzvitamins`
+- **Бэкап-ветка (состояние до деплоя)**: `backup-before-deploy-20261214` (коммит `360891d64925bd12b0203eed1c958f3c9a9d8c90`)
+- **Команда отката `main` на GitHub**:
+  ```bash
+  git checkout main && git reset --hard 360891d64925bd12b0203eed1c958f3c9a9d8c90 && git push --force-with-lease origin main
+  ```
+
+### 2. Деплой и файлы конфигурации
+- `vercel.json` — добавлены `buildCommand` (`npm run build`), `outputDirectory` (`dist`) и SPA rewrite `/(.*) -> /index.html` для корректной работы пререндера и клиентских маршрутов (`/go`, `/catalog`, `/product/:slug`, `/checkout`, `/admin`).
+- **Задеплоенный коммит**: `cd2ee63bbcd577820dabf595d6415e4fb8aa47b0` (`main`).
+- **Светлый клинический дизайн и исправления до деплоя**: убраны тёмные секции в пользу светлой медицинской палитры (`#F7F8F6`, `#FFFFFF`, `#0F766E`), добавлены логотипы `src/assets/pharma_labs.jpeg` и `src/assets/hilma.svg`, исправлен скролл колесом мыши в Chrome/Edge (`overflow-x: clip`, `pointer-events-none` для закрытой корзины), обновлена шапка и отступы.
+
+### 3. Проверенные ссылки на Vercel
+- **Production alias**: `https://kzvitamins.vercel.app` (HTTP 200 OK; проверены `/`, `/catalog`, `/go`, `/admin`, `/robots.txt`, `/sitemap.xml`, `/products/...`, бандл `assets/index-T4rkUCeQ.js` подключён к `https://ajfdeuqwuwrrtclmkdlj.supabase.co`).
+- **Deployment URL**: `https://kzvitamins-69vl3mum3-avelones-projects-07ef8e1f.vercel.app` (статус `success`).
+
 ## [2026-12-14] Редизайн магазина, перенос на новый Supabase, SEO-пререндер и отдельная страничка-прокладка
 
 ### 1. Новая база данных и Edge Functions (Supabase `ajfdeuqwuwrrtclmkdlj`)
