@@ -9,6 +9,8 @@ import Catalog from './pages/Catalog';
 import ProductPage from './pages/ProductPage';
 import Checkout from './pages/Checkout';
 import InfoPage from './pages/InfoPage';
+import ReviewsPage from './pages/ReviewsPage';
+import TestsPage from './pages/TestsPage';
 const BridgePage = lazy(() => import('./pages/BridgePage'));
 const Admin = lazy(() => import('./pages/Admin'));
 registerSW({ immediate: true });
@@ -26,6 +28,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="delivery" element={<InfoPage kind="delivery" />} />
             <Route path="about" element={<InfoPage kind="about" />} />
             <Route path="contacts" element={<InfoPage kind="contacts" />} />
+            <Route path="reviews" element={<ReviewsPage />} />
+            <Route path="tests" element={<TestsPage />} />
             <Route path="returns" element={<InfoPage kind="returns" />} />
             <Route path="privacy" element={<InfoPage kind="privacy" />} />
             <Route path="offer" element={<InfoPage kind="offer" />} />

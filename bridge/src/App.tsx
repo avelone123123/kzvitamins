@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, MessageCircle, Send, ExternalLink, ShieldCheck, Phone, Mail, CheckCircle2 } from 'lucide-react';
+import { ArrowUpRight, Send, ExternalLink, ShieldCheck, Radio, Mail, CheckCircle2 } from 'lucide-react';
 interface BridgeConfig {
   brandName: string;
   tagline: string;
@@ -7,14 +7,13 @@ interface BridgeConfig {
   primaryShopUrl: string;
   backupShopUrl: string;
   autoFallback: boolean;
-  whatsappUrl: string;
-  whatsappLabel: string;
   telegramShopUrl: string;
+  telegramChannelUrl: string;
   telegramBotUrl: string;
   instagramUrl: string;
   instagramHandle: string;
   forumUrl: string;
-  phone: string;
+  forumDo4aUrl: string;
   email: string;
   useSupabase?: boolean;
   supabaseUrl?: string;
@@ -25,16 +24,15 @@ const FALLBACK_CONFIG: BridgeConfig = {
   tagline: 'Оригинальные препараты PHARMACOM LABS и HILMA BIOCARE. Доставка по Казахстану.',
   noticeText: 'Весь декабрь действует 10% скидка на всю линейку препаратов.',
   primaryShopUrl: 'https://kzvitamins.com',
-  backupShopUrl: 'https://kzvitamins.shop',
+  backupShopUrl: 'https://kzvitamins.com',
   autoFallback: true,
-  whatsappUrl: 'https://wa.me/77479513923',
-  whatsappLabel: '+7 747 951 3923',
-  telegramShopUrl: 'https://t.me/kzvitamins_shop',
+  telegramShopUrl: 'https://t.me/kzvitamins_pro',
+  telegramChannelUrl: 'https://t.me/kzvitamins_lab',
   telegramBotUrl: 'https://t.me/kzvitamins_pro_bot',
-  instagramUrl: 'https://instagram.com/kzvitamins',
+  instagramUrl: 'https://www.instagram.com/kzvitamins',
   instagramHandle: '@kzvitamins',
-  forumUrl: 'https://chat.ashops.net/threads/13728',
-  phone: '+7 747 951 3923',
+  forumUrl: 'https://chat.ashops.net/threads/13728/',
+  forumDo4aUrl: 'https://ca.do4a.pro/threads/37745/',
   email: '',
 };
 export default function App() {
@@ -75,14 +73,13 @@ export default function App() {
                 primaryShopUrl: row.primary_shop_url || localCfg.primaryShopUrl,
                 backupShopUrl: row.backup_shop_url ?? localCfg.backupShopUrl,
                 autoFallback: row.auto_fallback ?? localCfg.autoFallback,
-                whatsappUrl: row.whatsapp_url ?? localCfg.whatsappUrl,
-                whatsappLabel: row.whatsapp_label ?? localCfg.whatsappLabel,
                 telegramShopUrl: row.telegram_shop_url ?? localCfg.telegramShopUrl,
+                telegramChannelUrl: row.telegram_channel_url ?? localCfg.telegramChannelUrl,
                 telegramBotUrl: row.telegram_bot_url ?? localCfg.telegramBotUrl,
                 instagramUrl: row.instagram_url ?? localCfg.instagramUrl,
                 instagramHandle: row.instagram_handle ?? localCfg.instagramHandle,
                 forumUrl: row.forum_url ?? localCfg.forumUrl,
-                phone: row.phone ?? localCfg.phone,
+                forumDo4aUrl: row.forum_do4a_url ?? localCfg.forumDo4aUrl,
                 email: row.email ?? localCfg.email,
               };
               setConfig(localCfg);
@@ -92,7 +89,7 @@ export default function App() {
           return;
         }
       }
-      if (localCfg.autoFallback && localCfg.primaryShopUrl && localCfg.backupShopUrl) {
+      if (localCfg.autoFallback && localCfg.primaryShopUrl && localCfg.backupShopUrl && localCfg.backupShopUrl !== localCfg.primaryShopUrl) {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 3500);
         try {
@@ -213,7 +210,7 @@ export default function App() {
               <span>Перейти в магазин ({activeUrl.replace(/^https?:\/\//, '')})</span>
               <ArrowUpRight className="w-5 h-5 shrink-0" />
             </a>
-            {config.backupShopUrl && !usingBackup && (
+            {config.backupShopUrl && config.backupShopUrl !== activeUrl && !usingBackup && (
               <div className="flex items-center justify-between gap-2 text-xs text-[#64748b] flex-wrap">
                 <span>Если основной сайт не открывается:</span>
                 <a
@@ -260,23 +257,6 @@ export default function App() {
           <div className="space-y-3 pt-2">
             <h2 className="text-lg font-extrabold tracking-tight text-[#18181b]">Официальные контакты</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {config.telegramBotUrl && (
-                <a
-                  href={config.telegramBotUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => trackClick('telegram_bot', config.telegramBotUrl)}
-                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[#e2e8f0] hover:border-sky-400 transition-colors shadow-xs"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                    <Send className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-bold text-sm truncate">Telegram-бот (контакты)</p>
-                    <p className="text-xs text-[#64748b] truncate">@kzvitamins_pro_bot</p>
-                  </div>
-                </a>
-              )}
               {config.telegramShopUrl && (
                 <a
                   href={config.telegramShopUrl}
@@ -289,25 +269,42 @@ export default function App() {
                     <Send className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-sm truncate">Telegram для заказов</p>
-                    <p className="text-xs text-[#64748b] truncate">t.me/kzvitamins_shop</p>
+                    <p className="font-bold text-sm truncate">Telegram (магазин)</p>
+                    <p className="text-xs text-[#64748b] truncate">@kzvitamins_pro</p>
                   </div>
                 </a>
               )}
-              {config.whatsappUrl && (
+              {config.telegramChannelUrl && (
                 <a
-                  href={config.whatsappUrl}
+                  href={config.telegramChannelUrl}
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => trackClick('whatsapp', config.whatsappUrl)}
-                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[#e2e8f0] hover:border-emerald-400 transition-colors shadow-xs"
+                  onClick={() => trackClick('telegram_channel', config.telegramChannelUrl)}
+                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[#e2e8f0] hover:border-sky-400 transition-colors shadow-xs"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                    <MessageCircle className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                    <Send className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-sm truncate">WhatsApp</p>
-                    <p className="text-xs text-[#64748b] truncate">{config.whatsappLabel}</p>
+                    <p className="font-bold text-sm truncate">Telegram-канал</p>
+                    <p className="text-xs text-[#64748b] truncate">@kzvitamins_lab</p>
+                  </div>
+                </a>
+              )}
+              {config.telegramBotUrl && (
+                <a
+                  href={config.telegramBotUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => trackClick('telegram_bot', config.telegramBotUrl)}
+                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[#e2e8f0] hover:border-sky-400 transition-colors shadow-xs"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                    <Radio className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm truncate">Бот с актуальными контактами</p>
+                    <p className="text-xs text-[#64748b] truncate">@kzvitamins_pro_bot</p>
                   </div>
                 </a>
               )}
@@ -328,18 +325,37 @@ export default function App() {
                   </div>
                 </a>
               )}
-              {config.phone && (
+              {config.forumUrl && (
                 <a
-                  href={`tel:${config.phone.replace(/\s+/g, '')}`}
-                  onClick={() => trackClick('phone', config.phone)}
+                  href={config.forumUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => trackClick('forum_ashops', config.forumUrl)}
                   className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[#e2e8f0] hover:border-[#0f766e] transition-colors shadow-xs"
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#e6f6f4] text-[#0f766e] flex items-center justify-center shrink-0">
-                    <Phone className="w-5 h-5" />
+                    <ExternalLink className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-sm truncate">Телефон</p>
-                    <p className="text-xs text-[#64748b] truncate">{config.phone}</p>
+                    <p className="font-bold text-sm truncate">Форум Ashops</p>
+                    <p className="text-xs text-[#64748b] truncate">chat.ashops.net</p>
+                  </div>
+                </a>
+              )}
+              {config.forumDo4aUrl && (
+                <a
+                  href={config.forumDo4aUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => trackClick('forum_do4a', config.forumDo4aUrl)}
+                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[#e2e8f0] hover:border-[#0f766e] transition-colors shadow-xs"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-[#e6f6f4] text-[#0f766e] flex items-center justify-center shrink-0">
+                    <ExternalLink className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm truncate">Форум Do4a</p>
+                    <p className="text-xs text-[#64748b] truncate">ca.do4a.pro</p>
                   </div>
                 </a>
               )}
@@ -355,23 +371,6 @@ export default function App() {
                   <div className="min-w-0">
                     <p className="font-bold text-sm truncate">Email</p>
                     <p className="text-xs text-[#64748b] truncate">{config.email}</p>
-                  </div>
-                </a>
-              )}
-              {config.forumUrl && (
-                <a
-                  href={config.forumUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => trackClick('forum', config.forumUrl)}
-                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[#e2e8f0] hover:border-[#0f766e] transition-colors shadow-xs"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-[#e6f6f4] text-[#0f766e] flex items-center justify-center shrink-0">
-                    <ExternalLink className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-bold text-sm truncate">Форум AnabolicShops</p>
-                    <p className="text-xs text-[#64748b] truncate">{config.forumUrl}</p>
                   </div>
                 </a>
               )}

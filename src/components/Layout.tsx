@@ -1,10 +1,19 @@
-import { ShoppingBag, Settings, Send, ShoppingCart, Search, Menu, X, Phone, ShieldCheck, ExternalLink } from 'lucide-react';
+import { ShoppingBag, Settings, Send, ShoppingCart, Search, Menu, X, ShieldCheck, ExternalLink, Radio } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../store/useStore';
+import { CANONICAL_CATEGORIES, buildOfficialContacts } from '../lib/mappers';
 import { injectAnalyticsScripts } from '../lib/utils';
 import CartDrawer from './CartDrawer';
 import DiscountPopup from './DiscountPopup';
+const NAV_ITEMS = [
+  { to: '/', label: 'Главная', match: (p: string) => p === '/' },
+  { to: '/about', label: 'О нас', match: (p: string) => p === '/about' },
+  { to: '/catalog', label: 'Каталог', match: (p: string) => p.startsWith('/catalog') || p.startsWith('/product') },
+  { to: '/delivery', label: 'Оплата и доставка', match: (p: string) => p === '/delivery' },
+  { to: '/reviews', label: 'Отзывы', match: (p: string) => p === '/reviews' },
+  { to: '/tests', label: 'Тесты препаратов', match: (p: string) => p === '/tests' },
+];
 export default function Layout() {
   const { fetchData, settings, products } = useStore();
   const [cartOpen, setCartOpen] = useState(false);
@@ -26,7 +35,13 @@ export default function Layout() {
     setMobileMenuOpen(false);
     window.scrollTo(0, 0);
   }, [location.pathname, location.search]);
-  const categories = [...new Set(products.map((p) => p.category).filter(Boolean))].slice(0, 6);
+  const categories = [
+    ...new Set([
+      ...CANONICAL_CATEGORIES,
+      ...products.filter((p) => p.isVisible !== false).map((p) => p.category).filter(Boolean),
+    ]),
+  ];
+  const officialContacts = buildOfficialContacts(settings);
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = searchQuery.trim();
@@ -49,7 +64,7 @@ export default function Layout() {
       )}
       <header className="sticky top-0 z-40 bg-white/95 border-b border-[var(--color-border)] pt-[env(safe-area-inset-top)] shadow-xs">
         <div className="container-shell">
-          <div className="flex h-[62px] sm:h-[68px] items-center justify-between gap-1.5 sm:gap-4">
+          <div className="flex h-[62px] sm:h-[68px] items-center justify-between gap-2 sm:gap-3">
             <Link to="/" className="flex items-center gap-2 shrink-0 group min-w-0">
               <img
                 src="/logo.png"
@@ -65,76 +80,52 @@ export default function Layout() {
                 </p>
               </div>
             </Link>
-            <form onSubmit={handleSearchSubmit} className="hidden lg:flex flex-1 max-w-xs relative mx-2">
-              <Search className="w-4 h-4 text-[var(--color-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <form onSubmit={handleSearchSubmit} className="hidden xl:flex flex-1 max-w-[210px] relative mx-1">
+              <Search className="w-4 h-4 text-[var(--color-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 id="header-search-desktop"
                 name="q"
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Поиск препаратов..."
+                placeholder="Поиск..."
                 aria-label="Поиск препаратов"
-                className="w-full h-10 rounded-full bg-[#f1f5f9] border border-transparent focus:border-[var(--color-accent)] focus:bg-white pl-10 pr-4 text-sm outline-none transition-all"
+                className="w-full h-9 rounded-full bg-[#f1f5f9] border border-transparent focus:border-[var(--color-accent)] focus:bg-white pl-9 pr-3 text-sm outline-none transition-all"
               />
             </form>
-            <nav className="hidden md:flex items-center gap-1">
-              <Link
-                to="/catalog"
-                className={`px-3 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-colors ${
-                  location.pathname.startsWith('/catalog')
-                    ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
-                    : 'text-[var(--color-ink)] hover:bg-[#f1f5f9]'
-                }`}
-              >
-                Каталог
-              </Link>
-              <Link
-                to="/delivery"
-                className={`px-3 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-colors ${
-                  location.pathname === '/delivery'
-                    ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
-                    : 'text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[#f1f5f9]'
-                }`}
-              >
-                Доставка
-              </Link>
-              <Link
-                to="/about"
-                className={`px-3 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-colors ${
-                  location.pathname === '/about'
-                    ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
-                    : 'text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[#f1f5f9]'
-                }`}
-              >
-                О нас
-              </Link>
-              <Link
-                to="/contacts"
-                className={`px-3 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-colors ${
-                  location.pathname === '/contacts'
-                    ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
-                    : 'text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[#f1f5f9]'
-                }`}
-              >
-                Контакты
-              </Link>
+            <nav className="hidden lg:flex items-center gap-0.5">
+              {NAV_ITEMS.map((item) => {
+                const active = item.match(location.pathname);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={`px-2.5 py-2 rounded-full text-[12px] font-bold whitespace-nowrap transition-colors ${
+                      active
+                        ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
+                        : 'text-[var(--color-ink)] hover:bg-[#f1f5f9]'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setSearchOpen((prev) => !prev)}
-                className="lg:hidden flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[var(--color-border)] bg-white text-[var(--color-ink)]"
+                className="xl:hidden flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[var(--color-border)] bg-white text-[var(--color-ink)]"
                 aria-label="Поиск"
               >
                 <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
               <a
-                href={settings.telegramBotUrl}
+                href={`https://t.me/${settings.telegramUsername}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 sm:gap-1.5 h-8 px-2 sm:h-10 sm:px-3.5 rounded-full bg-[#0284c7] hover:bg-[#0369a1] text-white text-[11px] sm:text-xs font-bold transition-colors"
-                title="Связь в Telegram"
+                className="inline-flex items-center gap-1 sm:gap-1.5 h-8 px-2.5 sm:h-10 sm:px-3.5 rounded-full bg-[#0284c7] hover:bg-[#0369a1] text-white text-[11px] sm:text-xs font-bold transition-colors"
+                title="Telegram магазин"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Telegram</span>
@@ -166,15 +157,15 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="md:hidden flex h-8 w-8 items-center justify-center rounded-full border border-[var(--color-border)] bg-white text-[var(--color-ink)]"
+                className="lg:hidden flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[var(--color-border)] bg-white text-[var(--color-ink)]"
                 aria-label="Меню"
               >
-                <Menu className="w-3.5 h-3.5" />
+                <Menu className="w-4 h-4" />
               </button>
             </div>
           </div>
           {searchOpen && (
-            <form onSubmit={handleSearchSubmit} className="pb-3 lg:hidden flex gap-2">
+            <form onSubmit={handleSearchSubmit} className="pb-3 xl:hidden flex gap-2">
               <input
                 type="search"
                 value={searchQuery}
@@ -191,7 +182,7 @@ export default function Layout() {
         </div>
       </header>
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-[95] md:hidden" onClick={() => setMobileMenuOpen(false)}>
+        <div className="fixed inset-0 z-[95] lg:hidden" onClick={() => setMobileMenuOpen(false)}>
           <div className="overlay-backdrop" />
           <div
             className="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl p-5 flex flex-col justify-between overflow-y-auto"
@@ -213,9 +204,12 @@ export default function Layout() {
                   <ShoppingBag className="w-4 h-4 text-[var(--color-accent)]" />
                   Главная
                 </Link>
+                <Link to="/about" className="block px-3 py-2.5 rounded-xl hover:bg-[#f1f5f9] font-semibold">
+                  О нас
+                </Link>
                 <Link to="/catalog" className="flex items-center gap-2.5 p-3 rounded-xl hover:bg-[#f1f5f9] font-semibold">
                   <Search className="w-4 h-4 text-[var(--color-accent)]" />
-                  Весь каталог
+                  Каталог
                 </Link>
                 {categories.map((cat) => (
                   <Link
@@ -228,12 +222,13 @@ export default function Layout() {
                 ))}
               </div>
               <div className="border-t border-[var(--color-border)] pt-4 space-y-1 text-sm font-medium">
-                <Link to="/delivery" className="block px-3 py-2 rounded-lg hover:bg-[#f1f5f9]">Доставка и оплата</Link>
-                <Link to="/about" className="block px-3 py-2 rounded-lg hover:bg-[#f1f5f9]">О магазине</Link>
+                <Link to="/delivery" className="block px-3 py-2 rounded-lg hover:bg-[#f1f5f9]">Оплата и доставка</Link>
+                <Link to="/reviews" className="block px-3 py-2 rounded-lg hover:bg-[#f1f5f9]">Отзывы</Link>
+                <Link to="/tests" className="block px-3 py-2 rounded-lg hover:bg-[#f1f5f9]">Тесты препаратов</Link>
                 <Link to="/contacts" className="block px-3 py-2 rounded-lg hover:bg-[#f1f5f9]">Контакты</Link>
                 <Link to="/returns" className="block px-3 py-2 rounded-lg hover:bg-[#f1f5f9]">Возврат и обмен</Link>
                 <Link to="/go" className="block px-3 py-2 rounded-lg hover:bg-[#f1f5f9] text-[var(--color-accent)] font-semibold">
-                  Страница-визитка (зеркало)
+                  Страница-визитка
                 </Link>
                 <Link to="/admin" className="block px-3 py-2 rounded-lg hover:bg-[#f1f5f9] text-[var(--color-muted)]">
                   Админка
@@ -242,17 +237,17 @@ export default function Layout() {
             </div>
             <div className="border-t border-[var(--color-border)] pt-4 space-y-2">
               <a
-                href={`https://wa.me/${settings.whatsappPhone}`}
+                href={`https://t.me/${settings.telegramUsername}`}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-whatsapp w-full"
+                className="btn btn-telegram w-full"
               >
-                <Phone className="w-4 h-4" />
-                WhatsApp +7 747 951 3923
-              </a>
-              <a href={settings.telegramBotUrl} target="_blank" rel="noreferrer" className="btn btn-telegram w-full">
                 <Send className="w-4 h-4" />
-                Бот @kzvitamins_pro_bot
+                Telegram магазин (@{settings.telegramUsername})
+              </a>
+              <a href={settings.telegramBotUrl} target="_blank" rel="noreferrer" className="btn btn-secondary w-full">
+                <Radio className="w-4 h-4 text-[var(--color-accent)]" />
+                Бот контактов @kzvitamins_pro_bot
               </a>
             </div>
           </div>
@@ -280,65 +275,37 @@ export default function Layout() {
                 Проверка сырья методом хроматографии и лабораторный контроль
               </div>
             </div>
-            <div className="space-y-2.5 text-sm">
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)] mb-3">Информация</p>
+            <div className="space-y-2 text-sm">
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)] mb-3">Разделы сайта</p>
+              <Link to="/" className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">Главная</Link>
+              <Link to="/about" className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">О нас</Link>
               <Link to="/catalog" className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">Каталог</Link>
-              <Link to="/delivery" className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">Доставка и оплата</Link>
-              <Link to="/about" className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">О магазине</Link>
+              <Link to="/delivery" className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">Оплата и доставка</Link>
+              <Link to="/reviews" className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">Отзывы</Link>
+              <Link to="/tests" className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">Тесты препаратов</Link>
               <Link to="/contacts" className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">Контакты</Link>
               <Link to="/returns" className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">Возврат и обмен</Link>
               <Link to="/privacy" className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">Политика конфиденциальности</Link>
               <Link to="/offer" className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">Публичная оферта</Link>
             </div>
             <div className="space-y-2.5 text-sm">
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)] mb-3">Связь с нами</p>
-              <a
-                href={`https://wa.me/${settings.whatsappPhone}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 text-[var(--color-ink)] hover:text-emerald-700"
-              >
-                <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
-                WhatsApp: +7 747 951 3923
-              </a>
-              <a
-                href={`https://t.me/${settings.telegramUsername}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 text-[var(--color-ink)] hover:text-sky-700"
-              >
-                <Send className="w-4 h-4 text-sky-600 shrink-0" />
-                t.me/{settings.telegramUsername}
-              </a>
-              <a
-                href={settings.telegramBotUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 text-[var(--color-ink)] hover:text-sky-700"
-              >
-                <Send className="w-4 h-4 text-sky-600 shrink-0" />
-                Бот контактов @kzvitamins_pro_bot
-              </a>
-              <a
-                href={`https://instagram.com/${settings.instagramHandle}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 text-[var(--color-ink)] hover:text-amber-700"
-              >
-                <ExternalLink className="w-4 h-4 text-amber-600 shrink-0" />
-                Instagram: @{settings.instagramHandle}
-              </a>
-              {settings.forumUrl && (
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)] mb-3">Официальные контакты</p>
+              {officialContacts.map((item) => (
                 <a
-                  href={settings.forumUrl}
+                  key={item.id}
+                  href={item.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-2 text-[var(--color-ink)] hover:text-[var(--color-accent)]"
+                  className="flex items-center gap-2 text-[var(--color-ink)] hover:text-[var(--color-accent)] transition-colors"
                 >
-                  <ExternalLink className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
-                  Ветка на AnabolicShops
+                  {item.kind === 'telegram' || item.kind === 'channel' || item.kind === 'bot' ? (
+                    <Send className="w-4 h-4 text-sky-600 shrink-0" />
+                  ) : (
+                    <ExternalLink className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
+                  )}
+                  <span className="truncate">{item.label}: {item.value}</span>
                 </a>
-              )}
+              ))}
               {settings.email && (
                 <a href={`mailto:${settings.email}`} className="block text-[var(--color-ink)] hover:text-[var(--color-accent)]">
                   Email: {settings.email}
@@ -347,7 +314,7 @@ export default function Layout() {
             </div>
           </div>
           <div className="border-t border-[var(--color-border)] pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[var(--color-muted)]">
-            <p>© {new Date().getFullYear()} KZVitamins · Спортивное питание и витамины в Казахстане</p>
+            <p>© {new Date().getFullYear()} KZVitamins · Домен kzvitamins.com</p>
             <div className="flex items-center gap-4">
               <Link to="/go" className="hover:text-[var(--color-ink)]">Визитка-переход</Link>
               <Link to="/admin" className="hover:text-[var(--color-ink)]">Панель управления</Link>

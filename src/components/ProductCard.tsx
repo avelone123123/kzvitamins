@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ShoppingCart, Check } from 'lucide-react';
+import { ShoppingCart, Check, Bell } from 'lucide-react';
 import { useState } from 'react';
 import type { Product } from '../types';
 import { useStore } from '../store/useStore';
@@ -31,14 +31,14 @@ export default function ProductCard({ product, onQuickOpen, eager }: ProductCard
     setTimeout(() => setAdded(false), 1200);
   };
   return (
-    <div className="surface-card overflow-hidden flex flex-col group">
+    <div className={`surface-card overflow-hidden flex flex-col group ${isOut ? 'opacity-90' : ''}`}>
       <Link to={`/product/${product.slug}`} className="block relative aspect-square bg-[#f3f4f6] overflow-hidden">
         {product.imageUrl ? (
           <img
             src={product.imageUrl}
             alt={product.name}
             loading={eager ? 'eager' : 'lazy'}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${isOut ? 'grayscale-[25%]' : ''}`}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-[var(--color-muted)] text-sm">
@@ -59,7 +59,7 @@ export default function ProductCard({ product, onQuickOpen, eager }: ProductCard
             <span
               className={`tag ${
                 product.stockStatus === 'out_of_stock'
-                  ? 'bg-slate-100 text-slate-700 border border-slate-200'
+                  ? 'bg-slate-800/85 text-white'
                   : 'bg-amber-100 text-amber-900'
               }`}
             >
@@ -90,33 +90,48 @@ export default function ProductCard({ product, onQuickOpen, eager }: ProductCard
               </span>
             )}
           </div>
-          <button
-            type="button"
-            onClick={handleAdd}
-            className={`btn w-full py-2.5 px-3 text-xs sm:text-sm rounded-full ${
-              isOut
-                ? 'btn-secondary'
-                : added
-                  ? 'bg-emerald-600 text-white'
-                  : 'btn-primary'
-            }`}
-          >
-            {isOut ? (
-              'Уведомить'
-            ) : added ? (
-              <>
-                <Check className="w-4 h-4" />
-                Добавлено
-              </>
-            ) : hasVariants ? (
-              'Выбрать вариант'
+          {isOut ? (
+            onQuickOpen ? (
+              <button
+                type="button"
+                onClick={handleAdd}
+                className="btn btn-secondary w-full py-2.5 px-3 text-xs sm:text-sm rounded-full"
+              >
+                <Bell className="w-4 h-4 text-[var(--color-accent)]" />
+                Уведомить
+              </button>
             ) : (
-              <>
-                <ShoppingCart className="w-4 h-4" />
-                В корзину
-              </>
-            )}
-          </button>
+              <Link
+                to={`/product/${product.slug}`}
+                className="btn btn-secondary w-full py-2.5 px-3 text-xs sm:text-sm rounded-full"
+              >
+                <Bell className="w-4 h-4 text-[var(--color-accent)]" />
+                Уведомить
+              </Link>
+            )
+          ) : (
+            <button
+              type="button"
+              onClick={handleAdd}
+              className={`btn w-full py-2.5 px-3 text-xs sm:text-sm rounded-full ${
+                added ? 'bg-emerald-600 text-white' : 'btn-primary'
+              }`}
+            >
+              {added ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  Добавлено
+                </>
+              ) : hasVariants ? (
+                'Выбрать вариант'
+              ) : (
+                <>
+                  <ShoppingCart className="w-4 h-4" />
+                  В корзину
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </div>

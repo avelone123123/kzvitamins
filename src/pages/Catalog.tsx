@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { Search, SlidersHorizontal, X, RotateCcw } from 'lucide-react';
 import { useStore } from '../store/useStore';
+import { CANONICAL_CATEGORIES } from '../lib/mappers';
 import type { Product } from '../types';
 import ProductCard from '../components/ProductCard';
 import ProductModal from '../components/ProductModal';
@@ -34,23 +35,32 @@ export default function Catalog() {
       ? `${selectedCategory} — Каталог KZVitamins`
       : 'Каталог спортивного питания и витаминов — KZVitamins';
   }, [selectedCategory]);
-  const categories = useMemo(
-    () => [...new Set(products.map((p) => p.category).filter(Boolean))],
+  const visibleProducts = useMemo(
+    () => products.filter((p) => p.isVisible !== false),
     [products],
+  );
+  const categories = useMemo(
+    () => [
+      ...new Set([
+        ...CANONICAL_CATEGORIES,
+        ...visibleProducts.map((p) => p.category).filter(Boolean),
+      ]),
+    ],
+    [visibleProducts],
   );
   const brands = useMemo(
-    () => [...new Set(products.map((p) => p.brand).filter(Boolean))],
-    [products],
+    () => [...new Set(visibleProducts.map((p) => p.brand).filter(Boolean))],
+    [visibleProducts],
   );
   const goals = useMemo(() => {
-    const fromDb = products.map((p) => p.goal).filter(Boolean);
+    const fromDb = visibleProducts.map((p) => p.goal).filter(Boolean);
     return [...new Set([...fromDb, ...PRESET_GOALS])];
-  }, [products]);
+  }, [visibleProducts]);
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const min = minPrice ? Number(minPrice) : 0;
     const max = maxPrice ? Number(maxPrice) : Infinity;
-    const list = products.filter((p) => {
+    const list = visibleProducts.filter((p) => {
       if (selectedCategory && p.category !== selectedCategory) return false;
       if (selectedBrand && p.brand !== selectedBrand) return false;
       if (selectedGoal && p.goal.toLowerCase() !== selectedGoal.toLowerCase()) return false;
@@ -58,7 +68,7 @@ export default function Catalog() {
       const effectivePrice = p.variants[0]?.price ?? p.price;
       if (effectivePrice < min || effectivePrice > max) return false;
       if (q) {
-        const hay = `${p.name} ${p.brand} ${p.category} ${p.goal} ${p.description}`.toLowerCase();
+        const hay = `${p.name} ${p.sku} ${p.brand} ${p.category} ${p.goal} ${p.description}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -69,12 +79,12 @@ export default function Catalog() {
     } else if (sortBy === 'price_desc') {
       sorted.sort((a, b) => (b.variants[0]?.price ?? b.price) - (a.variants[0]?.price ?? a.price));
     } else if (sortBy === 'newest') {
-      sorted.sort((a, b) => Number(b.isNew) - Number(a.isNew) || Number(b.id) - Number(a.id));
+      sorted.sort((a, b) => Number(b.isNew) - Number(a.isNew) || a.sortOrder - b.sortOrder);
     } else {
       sorted.sort((a, b) => Number(b.isHit) - Number(a.isHit) || a.sortOrder - b.sortOrder);
     }
     return sorted;
-  }, [products, search, selectedCategory, selectedBrand, selectedGoal, minPrice, maxPrice, onlyInStock, sortBy]);
+  }, [visibleProducts, search, selectedCategory, selectedBrand, selectedGoal, minPrice, maxPrice, onlyInStock, sortBy]);
   const resetFilters = () => {
     setSearch('');
     setSelectedCategory('');
@@ -99,38 +109,36 @@ export default function Catalog() {
           Сбросить
         </button>
       </div>
-      {categories.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Категория</p>
-          <div className="flex flex-col gap-1">
+      <div className="space-y-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Категория</p>
+        <div className="flex flex-col gap-1">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory('')}
+            className={`text-left px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+              !selectedCategory
+                ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-bold'
+                : 'text-[var(--color-ink)] hover:bg-[#f3f4f6]'
+            }`}
+          >
+            Все категории
+          </button>
+          {categories.map((cat) => (
             <button
+              key={cat}
               type="button"
-              onClick={() => setSelectedCategory('')}
+              onClick={() => setSelectedCategory(cat)}
               className={`text-left px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
-                !selectedCategory
+                selectedCategory === cat
                   ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-bold'
                   : 'text-[var(--color-ink)] hover:bg-[#f3f4f6]'
               }`}
             >
-              Все категории
+              {cat}
             </button>
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`text-left px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  selectedCategory === cat
-                    ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-bold'
-                    : 'text-[var(--color-ink)] hover:bg-[#f3f4f6]'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+          ))}
         </div>
-      )}
+      </div>
       {brands.length > 0 && (
         <div className="space-y-2">
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Бренд</p>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X, Trash2, Plus, Minus, MessageCircle, ShoppingBag, CreditCard, ArrowRight, Tag, Truck } from 'lucide-react';
+import { X, Trash2, Plus, Minus, Send, ShoppingBag, CreditCard, ArrowRight, Tag, Truck } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { formatKzt } from '../lib/utils';
 interface CartDrawerProps {
@@ -34,7 +34,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
     const res = applyPromoCode(promoInput);
     setPromoStatus({ ok: res.ok, text: res.message });
   };
-  const handleCheckoutWA = () => {
+  const handleConsultTg = () => {
     if (cart.length === 0) return;
     const itemsList = cart
       .map(
@@ -43,9 +43,8 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
       )
       .join('\n');
     const promoLine = appliedPromoCode ? `\nПромокод: ${appliedPromoCode} (-${formatKzt(discount)})` : '';
-    const text = `Здравствуйте! Хочу заказать:\n\n${itemsList}${promoLine}\n\nИтого: ${formatKzt(getCartTotal())}`;
-    const url = `https://wa.me/${settings.whatsappPhone}?text=${encodeURIComponent(text)}`;
-    window.open(url, '_blank');
+    const text = `Здравствуйте! Хочу уточнить по заказу:\n\n${itemsList}${promoLine}\n\nИтого: ${formatKzt(getCartTotal())}`;
+    window.open(`https://t.me/${settings.telegramUsername}?text=${encodeURIComponent(text)}`, '_blank');
   };
   return (
     <>
@@ -238,9 +237,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 Оформить заказ
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <button type="button" onClick={handleCheckoutWA} className="btn btn-whatsapp w-full py-3">
-                <MessageCircle className="w-4 h-4" />
-                Оформить через WhatsApp
+              <button type="button" onClick={handleConsultTg} className="btn btn-telegram w-full py-3">
+                <Send className="w-4 h-4" />
+                Оформить через Telegram
               </button>
               {settings.donationAlertsUrl && (
                 <button

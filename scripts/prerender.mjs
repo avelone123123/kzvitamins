@@ -14,7 +14,7 @@ const esc = (str) =>
     .replace(/"/g, '&quot;');
 async function fetchProducts() {
   try {
-    const res = await fetch(`${supabaseUrl}/rest/v1/products?select=*&order=sort_order.asc`, {
+    const res = await fetch(`${supabaseUrl}/rest/v1/products?select=*&is_visible=eq.true&order=sort_order.asc`, {
       headers: {
         apikey: supabaseAnonKey,
         Authorization: `Bearer ${supabaseAnonKey}`,
@@ -69,7 +69,7 @@ async function run() {
   if (!fs.existsSync(templatePath)) return;
   const template = fs.readFileSync(templatePath, 'utf-8');
   const products = await fetchProducts();
-  const categories = [...new Set(products.map((p) => p.category).filter(Boolean))];
+  const categories = [...new Set(['Инъекционные', 'Оральные', 'ГР и пептиды', ...products.map((p) => p.category).filter(Boolean)])];
   const catalogHtml = products
     .map(
       (p) =>
@@ -83,37 +83,51 @@ async function run() {
       description: 'Оригинальная продукция PHARMACOM LABS и HILMA BIOCARE с проверкой качества. Доставка по Казахстану. Скидка 10% весь декабрь.',
       image: '/logo.png',
       url: `${siteOrigin}/`,
-      bodyHtml: `<main><h1>KZVitamins — спортивное питание и витамины в Казахстане</h1><p>Оригинальные препараты PHARMACOM LABS и HILMA BIOCARE. Проверка сырья методом хроматографии.</p><nav><a href="/catalog">Каталог</a> <a href="/delivery">Доставка и оплата</a> <a href="/about">О магазине</a> <a href="/contacts">Контакты</a></nav><section>${catalogHtml}</section></main>`,
+      bodyHtml: `<main><h1>KZVitamins — спортивное питание и витамины в Казахстане</h1><p>Оригинальные препараты PHARMACOM LABS и HILMA BIOCARE. Проверка сырья методом хроматографии.</p><nav><a href="/about">О нас</a> <a href="/catalog">Каталог</a> <a href="/delivery">Оплата и доставка</a> <a href="/reviews">Отзывы</a> <a href="/tests">Тесты препаратов</a> <a href="/contacts">Контакты</a></nav><section>${catalogHtml}</section></main>`,
     }),
   );
   const staticPages = [
     {
       route: '/catalog',
       title: 'Каталог продукции — KZVitamins',
-      description: 'Полный каталог спортивного питания и витаминов PHARMACOM LABS и HILMA BIOCARE с ценами в тенге.',
+      description: 'Инъекционные, Оральные, ГР и пептиды PHARMACOM LABS и HILMA BIOCARE с ценами в тенге.',
       h1: 'Каталог KZVitamins',
       body: `<section>${catalogHtml}</section>`,
     },
     {
       route: '/about',
-      title: 'О магазине — KZVitamins',
-      description: 'PHARMACOM LABS, HILMA BIOCARE, лабораторный контроль хроматографией, ветка на AnabolicShops.',
+      title: 'О нас — KZVitamins',
+      description: 'PHARMACOM LABS, HILMA BIOCARE, лабораторный контроль хроматографией, ветки на Ashops и Do4a.',
       h1: 'О магазине KZVitamins',
       body: '<p>Наша цель — дать спортсменам доступ к качественным, проверенным и работающим препаратам.</p>',
     },
     {
       route: '/delivery',
-      title: 'Доставка и оплата — KZVitamins',
-      description: 'Быстрая доставка по Казахстану, бесплатная доставка от 50 000 ₸, оплата Kaspi, картой или криптовалютой.',
-      h1: 'Доставка и оплата',
-      body: '<p>Курьерская доставка, пункты выдачи и Казпочта по всему Казахстану.</p>',
+      title: 'Оплата и доставка — KZVitamins',
+      description: 'Быстрая доставка по Казахстану, бесплатная доставка от 50 000 ₸, счёт выставляет менеджер.',
+      h1: 'Оплата и доставка',
+      body: '<p>Курьерская доставка, пункты выдачи и Казпочта по всему Казахстану. Счёт выставляет менеджер; оплата картой или криптовалютой.</p>',
+    },
+    {
+      route: '/reviews',
+      title: 'Отзывы покупателей — KZVitamins',
+      description: 'Реальные скриншоты отзывов клиентов, обсуждения на форумах Ashops и Do4a.',
+      h1: 'Отзывы покупателей',
+      body: '<p>Скриншоты отзывов клиентов и ветки на Ashops и Do4a.</p>',
+    },
+    {
+      route: '/tests',
+      title: 'Тесты препаратов и хроматография — KZVitamins',
+      description: 'Лабораторные анализы и хроматография препаратов PHARMACOM LABS и HILMA BIOCARE.',
+      h1: 'Тесты препаратов',
+      body: '<p>Результаты хроматографии сырья и лабораторного контроля препаратов.</p>',
     },
     {
       route: '/contacts',
       title: 'Контакты — KZVitamins',
-      description: 'WhatsApp +7 747 951 3923, Telegram t.me/kzvitamins_shop, бот @kzvitamins_pro_bot, Instagram @kzvitamins.',
+      description: 'Telegram t.me/kzvitamins_pro, канал t.me/kzvitamins_lab, бот @kzvitamins_pro_bot, Instagram @kzvitamins, Ashops и Do4a.',
       h1: 'Контакты KZVitamins',
-      body: '<p>WhatsApp: +7 747 951 3923 · Telegram: t.me/kzvitamins_shop · Бот: @kzvitamins_pro_bot · Instagram: @kzvitamins</p>',
+      body: '<p>Telegram: @kzvitamins_pro · Канал: @kzvitamins_lab · Бот: @kzvitamins_pro_bot · Instagram: @kzvitamins · Форумы: Ashops, Do4a</p>',
     },
     {
       route: '/returns',
@@ -139,9 +153,9 @@ async function run() {
     {
       route: '/go',
       title: 'KZVitamins — актуальная ссылка и контакты',
-      description: 'Переход на рабочий домен магазина KZVitamins и все контакты для связи.',
+      description: 'Переход на домен kzvitamins.com и все официальные контакты в Telegram, Instagram и на форумах.',
       h1: 'KZVitamins — актуальная информация',
-      body: '<p>Переход в магазин, Telegram, WhatsApp и Instagram.</p>',
+      body: '<p>Переход в магазин kzvitamins.com, Telegram, Instagram, Ashops и Do4a.</p>',
     },
   ];
   for (const page of staticPages) {

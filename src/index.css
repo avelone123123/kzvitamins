@@ -150,13 +150,6 @@
   .btn-danger:hover:not(:disabled) {
     background: #fee2e2;
   }
-  .btn-whatsapp {
-    background: #16a34a;
-    color: white;
-  }
-  .btn-whatsapp:hover:not(:disabled) {
-    background: #15803d;
-  }
   .btn-telegram {
     background: #0284c7;
     color: white;

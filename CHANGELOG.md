@@ -1,5 +1,37 @@
 # Журнал изменений проекта KZVitamins
 
+## [2026-12-17] Выкладка обновления на GitHub и Vercel (`kzvitamins.com`)
+
+### Бэкап перед деплоем
+- **Бэкап-ветка в GitHub**: `backup-before-deploy-20261217` (коммит `d50428aca9b4462896d6148096a39bbca236d272`)
+- **Команда отката `main` на предыдущую версию**:
+  ```bash
+  git checkout main && git reset --hard d50428aca9b4462896d6148096a39bbca236d272 && git push --force-with-lease origin main
+  ```
+- **Основной production-домен Vercel**: `https://kzvitamins.vercel.app` (визитка: `/go`)
+
+## [2026-12-17] Обновление по ТЗ клиента (навигация, категории, контакты, оплата, учёт заказов и загрузка скринов)
+
+### 1. База данных и Edge Functions (Supabase `ajfdeuqwuwrrtclmkdlj`)
+- Применена миграция `upgrade_kzvitamins_v2`:
+  - `products`: добавлены `is_visible` (вкл/выкл видимости товара на витрине) и `sku` (артикул), категория `Тирзепатид 15мг` перенесена в `ГР и пептиды`.
+  - `stock_alerts`: добавлены `processed` и `notified_at` для отслеживания заявок «Уведомить о поступлении».
+  - `site_settings` и `bridge_settings`: добавлены `telegram_channel_url` (`https://t.me/kzvitamins_lab`) и `forum_do4a_url` (`https://ca.do4a.pro/threads/37745/`), обновлены контакты (`kzvitamins_pro`, `@kzvitamins_pro_bot`, Instagram), очищены поля WhatsApp, единый домен `https://kzvitamins.com`.
+  - Созданы таблицы `customer_reviews` (скриншоты отзывов) и `lab_tests` (протоколы и тесты препаратов) с RLS-политиками, а также публичный Storage bucket `uploads`.
+- Обновлены и развёрнуты Edge Functions:
+  - `submit-order`: убрана логика самовывоза, способ оплаты по умолчанию «Менеджер выставит счёт».
+  - `submit-alert`: сохраняет заявки «Уведомить о поступлении» и отправляет мгновенное оповещение в Telegram при настроенном боте.
+  - `admin-api`: загрузка изображений в Storage (`upload_image`), управление отзывами (`upsert_review` / `delete_review`), тестами (`upsert_lab_test` / `delete_lab_test`), заявками (`update_alert_status` / `delete_alert`), удаление заказов (`delete_order`) и автопроверка ожидающих при возврате товара в наличие (`dispatchRestockAlerts` + опциональная email-рассылка через `RESEND_API_KEY`).
+
+### 2. Изменённые и добавленные файлы интерфейса
+- `src/types/index.ts`, `src/lib/mappers.ts`, `src/store/useStore.ts`: типы и мапперы для `isVisible`, `sku`, `customerReviews`, `labTests`, единый список контактов `buildOfficialContacts` и канонические категории `CANONICAL_CATEGORIES` (`Инъекционные`, `Оральные`, `ГР и пептиды`), сжатие и загрузка файлов в Storage.
+- `src/pages/ReviewsPage.tsx`, `src/pages/TestsPage.tsx`, `src/main.tsx`: новые разделы «Отзывы» (`/reviews`) и «Тесты препаратов» (`/tests`) с галереей скриншотов и модальным увеличением изображений.
+- `src/components/Layout.tsx`: главное меню (`Главная`, `О нас`, `Каталог`, `Оплата и доставка`, `Отзывы`, `Тесты препаратов`), удаление WhatsApp, все 6 актуальных контактов в футере.
+- `src/pages/Home.tsx`, `src/pages/Catalog.tsx`, `src/pages/ProductPage.tsx`, `src/components/ProductCard.tsx`, `src/components/ProductModal.tsx`: вывод категорий `Инъекционные`, `Оральные`, `ГР и пептиды`, удаление WhatsApp, превью разделов отзывов и тестов, доработка блока «Уведомить».
+- `src/components/CartDrawer.tsx`, `src/components/QuickBuyModal.tsx`, `src/pages/Checkout.tsx`, `src/pages/InfoPage.tsx`, `src/index.css`: удаление «Самовывоз», «Наличные при получении», «Kaspi Pay/Kaspi QR» и всех упоминаний WhatsApp; добавление варианта оплаты «Менеджер выставит счёт»; 6 кликабельных контактов на `/contacts`.
+- `src/pages/BridgePage.tsx`, `bridge/src/App.tsx`, `bridge/public/bridge-config.json`, `bridge/index.html`, `scripts/prerender.mjs`: актуальный домен `https://kzvitamins.com`, удаление WhatsApp и Kaspi, добавление `/reviews` и `/tests` в пререндер и `sitemap.xml`.
+- `src/pages/Admin.tsx`, `src/components/admin/AdminProducts.tsx`, `src/components/admin/AdminOrders.tsx`, `src/components/admin/AdminMedia.tsx`, `src/components/admin/AdminPromosAlerts.tsx`, `src/components/admin/AdminSettings.tsx`: боковая панель CRM (`Dashboard`, `Товары`, `Заказы`, `Отзывы и Тесты`, `Заявки и промо`, `Настройки`), быстрые переключатели `Хит`, `Новинка`, `Наличие` и `Видимость` в таблице товаров, упрощённый учёт заказов (`Все`, `Не исполнен`, `Исполнен`), загрузка скриншотов отзывов и тестов.
+
 ## [2026-12-14 17:26 UTC] Деплой на GitHub и Vercel + конфиг маршрутизации
 
 ### 1. Бэкап перед деплоем

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product } from '../types';
-import { X, ShoppingCart, MessageCircle, Zap, ExternalLink, Bell, CheckCircle2 } from 'lucide-react';
+import { X, ShoppingCart, Send, Zap, ExternalLink, Bell, CheckCircle2 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { formatKzt, formatPhoneInput } from '../lib/utils';
 import QuickBuyModal from './QuickBuyModal';
@@ -20,11 +20,10 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
   const activeVariant = product.variants.find((v) => v.id === selectedVariantId) || product.variants[0];
   const displayPrice = activeVariant ? activeVariant.price : product.price;
   const isOut = product.stockStatus === 'out_of_stock';
-  const handleBuyNow = () => {
+  const handleAskTelegram = () => {
     const label = activeVariant ? ` (${activeVariant.label})` : '';
-    const text = `Здравствуйте! Хочу купить: ${product.name}${label} за ${formatKzt(displayPrice)}.`;
-    const url = `https://wa.me/${settings.whatsappPhone}?text=${encodeURIComponent(text)}`;
-    window.open(url, '_blank');
+    const text = `Здравствуйте! Хочу заказать: ${product.name}${label} за ${formatKzt(displayPrice)}.`;
+    window.open(`https://t.me/${settings.telegramUsername}?text=${encodeURIComponent(text)}`, '_blank');
   };
   const handleAddToCart = () => {
     addToCart(product, activeVariant);
@@ -139,14 +138,17 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
             {isOut ? (
               restockSent ? (
                 <div className="flex items-center gap-2 p-3.5 rounded-xl bg-emerald-50 text-emerald-800 text-sm font-semibold">
-                  <CheckCircle2 className="w-5 h-5" />
-                  Мы сообщим вам о поступлении товара.
+                  <CheckCircle2 className="w-5 h-5 shrink-0" />
+                  Заявка принята! Как только препарат поступит, мы отправим уведомление на ваш контакт.
                 </div>
               ) : (
-                <form onSubmit={handleRestock} className="space-y-2 bg-[#f7f8f6] p-4 rounded-xl border border-[var(--color-border)]">
+                <form onSubmit={handleRestock} className="space-y-2.5 bg-[#f7f8f6] p-4 rounded-xl border border-[var(--color-border)]">
                   <p className="text-sm font-semibold text-[var(--color-ink)] flex items-center gap-1.5">
                     <Bell className="w-4 h-4 text-[var(--color-accent)]" />
-                    Сообщить о поступлении
+                    Уведомить о поступлении
+                  </p>
+                  <p className="text-xs text-[var(--color-muted)]">
+                    Оставьте Email или Telegram — менеджер и система уведомлений сообщат о появлении товара.
                   </p>
                   <div className="flex gap-2">
                     <input
@@ -156,12 +158,12 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                         const v = e.target.value;
                         setRestockContact(v.startsWith('+') || /^\d/.test(v) ? formatPhoneInput(v) : v);
                       }}
-                      placeholder="+7 (7XX) XXX-XX-XX или Telegram"
+                      placeholder="Email или Telegram @username"
                       className="input-field"
                       required
                     />
                     <button type="submit" className="btn btn-primary shrink-0">
-                      Жду
+                      Уведомить
                     </button>
                   </div>
                 </form>
@@ -178,9 +180,9 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                     Купить в 1 клик
                   </button>
                 </div>
-                <button type="button" onClick={handleBuyNow} className="btn btn-whatsapp w-full py-3">
-                  <MessageCircle className="w-4 h-4" />
-                  Написать в WhatsApp
+                <button type="button" onClick={handleAskTelegram} className="btn btn-telegram w-full py-3">
+                  <Send className="w-4 h-4" />
+                  Написать в Telegram
                 </button>
                 {settings.donationAlertsUrl && (
                   <button

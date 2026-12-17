@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, MessageCircle, Send, ExternalLink, ShieldCheck, Phone, Mail, CheckCircle2 } from 'lucide-react';
+import { ArrowUpRight, Send, ExternalLink, ShieldCheck, Radio, Mail, CheckCircle2 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 export default function BridgePage() {
   const { bridgeSettings, trackBridgeClick, submitStockAlert } = useStore();
@@ -84,7 +84,7 @@ export default function BridgePage() {
               <span>Перейти в магазин ({activeUrl.replace(/^https?:\/\//, '')})</span>
               <ArrowUpRight className="w-5 h-5" />
             </a>
-            {bridgeSettings.backupShopUrl && (
+            {bridgeSettings.backupShopUrl && bridgeSettings.backupShopUrl !== activeUrl && (
               <div className="flex items-center justify-between gap-2 text-xs text-[var(--color-muted)] flex-wrap">
                 <span>Если основной адрес не открывается:</span>
                 <a
@@ -128,23 +128,6 @@ export default function BridgePage() {
           <div className="space-y-3 pt-2">
             <h2 className="text-lg font-extrabold tracking-tight text-[var(--color-ink)]">Официальные контакты</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {bridgeSettings.telegramBotUrl && (
-                <a
-                  href={bridgeSettings.telegramBotUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => handleVisit('telegram_bot', bridgeSettings.telegramBotUrl)}
-                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[var(--color-border)] hover:border-sky-400 transition-colors shadow-xs"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                    <Send className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-bold text-sm truncate">Telegram-бот (контакты)</p>
-                    <p className="text-xs text-[var(--color-muted)] truncate">@kzvitamins_pro_bot</p>
-                  </div>
-                </a>
-              )}
               {bridgeSettings.telegramShopUrl && (
                 <a
                   href={bridgeSettings.telegramShopUrl}
@@ -157,25 +140,42 @@ export default function BridgePage() {
                     <Send className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-sm truncate">Telegram для заказов</p>
-                    <p className="text-xs text-[var(--color-muted)] truncate">t.me/kzvitamins_shop</p>
+                    <p className="font-bold text-sm truncate">Telegram (магазин)</p>
+                    <p className="text-xs text-[var(--color-muted)] truncate">@kzvitamins_pro</p>
                   </div>
                 </a>
               )}
-              {bridgeSettings.whatsappUrl && (
+              {bridgeSettings.telegramChannelUrl && (
                 <a
-                  href={bridgeSettings.whatsappUrl}
+                  href={bridgeSettings.telegramChannelUrl}
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => handleVisit('whatsapp', bridgeSettings.whatsappUrl)}
-                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[var(--color-border)] hover:border-emerald-400 transition-colors shadow-xs"
+                  onClick={() => handleVisit('telegram_channel', bridgeSettings.telegramChannelUrl)}
+                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[var(--color-border)] hover:border-sky-400 transition-colors shadow-xs"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                    <MessageCircle className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                    <Send className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-sm truncate">WhatsApp</p>
-                    <p className="text-xs text-[var(--color-muted)] truncate">{bridgeSettings.whatsappLabel}</p>
+                    <p className="font-bold text-sm truncate">Telegram-канал</p>
+                    <p className="text-xs text-[var(--color-muted)] truncate">@kzvitamins_lab</p>
+                  </div>
+                </a>
+              )}
+              {bridgeSettings.telegramBotUrl && (
+                <a
+                  href={bridgeSettings.telegramBotUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => handleVisit('telegram_bot', bridgeSettings.telegramBotUrl)}
+                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[var(--color-border)] hover:border-sky-400 transition-colors shadow-xs"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                    <Radio className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm truncate">Бот с актуальными контактами</p>
+                    <p className="text-xs text-[var(--color-muted)] truncate">@kzvitamins_pro_bot</p>
                   </div>
                 </a>
               )}
@@ -196,18 +196,37 @@ export default function BridgePage() {
                   </div>
                 </a>
               )}
-              {bridgeSettings.phone && (
+              {bridgeSettings.forumUrl && (
                 <a
-                  href={`tel:${bridgeSettings.phone.replace(/\s+/g, '')}`}
-                  onClick={() => handleVisit('phone', bridgeSettings.phone)}
+                  href={bridgeSettings.forumUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => handleVisit('forum_ashops', bridgeSettings.forumUrl)}
                   className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors shadow-xs"
                 >
                   <div className="w-10 h-10 rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center shrink-0">
-                    <Phone className="w-5 h-5" />
+                    <ExternalLink className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-sm truncate">Телефон</p>
-                    <p className="text-xs text-[var(--color-muted)] truncate">{bridgeSettings.phone}</p>
+                    <p className="font-bold text-sm truncate">Форум Ashops</p>
+                    <p className="text-xs text-[var(--color-muted)] truncate">chat.ashops.net</p>
+                  </div>
+                </a>
+              )}
+              {bridgeSettings.forumDo4aUrl && (
+                <a
+                  href={bridgeSettings.forumDo4aUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => handleVisit('forum_do4a', bridgeSettings.forumDo4aUrl)}
+                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors shadow-xs"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center shrink-0">
+                    <ExternalLink className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm truncate">Форум Do4a</p>
+                    <p className="text-xs text-[var(--color-muted)] truncate">ca.do4a.pro</p>
                   </div>
                 </a>
               )}
@@ -223,23 +242,6 @@ export default function BridgePage() {
                   <div className="min-w-0">
                     <p className="font-bold text-sm truncate">Email</p>
                     <p className="text-xs text-[var(--color-muted)] truncate">{bridgeSettings.email}</p>
-                  </div>
-                </a>
-              )}
-              {bridgeSettings.forumUrl && (
-                <a
-                  href={bridgeSettings.forumUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => handleVisit('forum', bridgeSettings.forumUrl)}
-                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors shadow-xs"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center shrink-0">
-                    <ExternalLink className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-bold text-sm truncate">Форум AnabolicShops</p>
-                    <p className="text-xs text-[var(--color-muted)] truncate">{bridgeSettings.forumUrl}</p>
                   </div>
                 </a>
               )}

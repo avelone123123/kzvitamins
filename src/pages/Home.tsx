@@ -1,7 +1,20 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MessageCircle, Send, ShieldCheck, FlaskConical, Award, Users, Zap, Truck, ExternalLink, Layers } from 'lucide-react';
+import {
+  ArrowRight,
+  Send,
+  ShieldCheck,
+  FlaskConical,
+  Award,
+  Users,
+  Zap,
+  Truck,
+  ExternalLink,
+  Layers,
+  MessageSquareQuote,
+} from 'lucide-react';
 import { useStore } from '../store/useStore';
+import { CANONICAL_CATEGORIES, buildOfficialContacts } from '../lib/mappers';
 import type { Product } from '../types';
 import { formatKzt } from '../lib/utils';
 import ProductCard from '../components/ProductCard';
@@ -9,35 +22,46 @@ import ProductModal from '../components/ProductModal';
 import pharmaLabsLogo from '../assets/pharma_labs.jpeg';
 import hilmaLogo from '../assets/hilma.svg';
 export default function Home() {
-  const { products, combos, settings, isLoading } = useStore();
+  const { products, combos, customerReviews, labTests, settings, isLoading } = useStore();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [showcaseTab, setShowcaseTab] = useState<'hits' | 'new' | 'all'>('hits');
   useEffect(() => {
     document.title = 'KZVitamins — спортивное питание и витамины в Казахстане';
   }, []);
-  const categories = [...new Set(products.map((p) => p.category).filter(Boolean))].map((name) => ({
-    name,
-    count: products.filter((p) => p.category === name).length,
-    image: products.find((p) => p.category === name && p.imageUrl)?.imageUrl || '',
-  }));
-  const brands = [...new Set(products.map((p) => p.brand).filter(Boolean))].slice(0, 2);
-  const hits = products.filter((p) => p.isHit);
-  const news = products.filter((p) => p.isNew);
+  const visibleProducts = products.filter((p) => p.isVisible !== false);
+  const categoryNames = [
+    ...new Set([
+      ...CANONICAL_CATEGORIES,
+      ...visibleProducts.map((p) => p.category).filter(Boolean),
+    ]),
+  ];
+  const categories = categoryNames.map((name) => {
+    const items = visibleProducts.filter((p) => p.category === name);
+    return {
+      name,
+      count: items.length,
+      image: items.find((p) => p.imageUrl)?.imageUrl || '',
+    };
+  });
+  const brands = [...new Set(visibleProducts.map((p) => p.brand).filter(Boolean))].slice(0, 2);
+  const hits = visibleProducts.filter((p) => p.isHit);
+  const news = visibleProducts.filter((p) => p.isNew);
   const displayedProducts =
     showcaseTab === 'hits'
-      ? (hits.length > 0 ? hits : products).slice(0, 8)
+      ? (hits.length > 0 ? hits : visibleProducts).slice(0, 8)
       : showcaseTab === 'new'
-        ? (news.length > 0 ? news : products).slice(0, 8)
-        : products.slice(0, 8);
+        ? (news.length > 0 ? news : visibleProducts).slice(0, 8)
+        : visibleProducts.slice(0, 8);
+  const officialContacts = buildOfficialContacts(settings);
   const handleBuyCombo = (name: string, price: number) => {
     const text = `Здравствуйте! Хочу купить комбо: ${name} за ${formatKzt(price)}.`;
-    window.open(`https://wa.me/${settings.whatsappPhone}?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(`https://t.me/${settings.telegramUsername}?text=${encodeURIComponent(text)}`, '_blank');
   };
   const getBrandArtwork = (brandName: string) => {
     const low = brandName.toLowerCase();
     if (low.includes('pharmacom')) {
       return (
-        <div className="w-full aspect-[4/3] rounded-xl bg-[#e9ecef] overflow-hidden flex items-center justify-center p-3">
+        <div className="w-full aspect-[16/9] rounded-xl bg-[#e9ecef] overflow-hidden flex items-center justify-center p-4">
           <img
             src={pharmaLabsLogo}
             alt="Pharmacom Labs"
@@ -48,7 +72,7 @@ export default function Home() {
     }
     if (low.includes('hilma')) {
       return (
-        <div className="w-full aspect-[4/3] rounded-xl bg-[#f1f7f9] border border-[#dcecf2] overflow-hidden flex items-center justify-center p-5">
+        <div className="w-full aspect-[16/9] rounded-xl bg-[#f1f7f9] border border-[#dcecf2] overflow-hidden flex items-center justify-center p-5">
           <img
             src={hilmaLogo}
             alt="Hilma Biocare"
@@ -58,7 +82,7 @@ export default function Home() {
       );
     }
     return (
-      <div className="w-full aspect-[4/3] rounded-xl bg-[#eef6f5] border border-[#cde5e1] flex flex-col items-center justify-center p-3 text-center">
+      <div className="w-full aspect-[16/9] rounded-xl bg-[#eef6f5] border border-[#cde5e1] flex flex-col items-center justify-center p-3 text-center">
         <Award className="w-6 h-6 text-[var(--color-accent)] mb-1.5" />
         <span className="font-black text-xs sm:text-sm uppercase tracking-wider text-[var(--color-ink)]">{brandName}</span>
       </div>
@@ -99,16 +123,16 @@ export default function Home() {
                 className="btn btn-telegram text-base py-3.5 px-6 rounded-full"
               >
                 <Send className="w-4 h-4" />
-                Telegram
+                Telegram магазин
               </a>
               <a
-                href={`https://wa.me/${settings.whatsappPhone}`}
+                href={settings.telegramChannelUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="btn btn-secondary text-base py-3.5 px-6 rounded-full"
               >
-                <MessageCircle className="w-4 h-4 text-emerald-600" />
-                WhatsApp
+                <Send className="w-4 h-4 text-sky-600" />
+                Telegram-канал
               </a>
             </div>
           </div>
@@ -146,60 +170,64 @@ export default function Home() {
           ))}
         </div>
       </div>
-      {categories.length > 0 && (
-        <section className="space-y-5">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-[var(--color-ink)]">
-              Категории и бренды
-            </h2>
-            <Link to="/catalog" className="text-sm font-bold text-[var(--color-accent)] hover:underline inline-flex items-center gap-1">
-              Весь каталог
-              <ArrowRight className="w-4 h-4" />
+      <section className="space-y-5">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-[var(--color-ink)]">
+            Категории каталога
+          </h2>
+          <Link to="/catalog" className="text-sm font-bold text-[var(--color-accent)] hover:underline inline-flex items-center gap-1">
+            Весь каталог
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          {categories.map((cat) => (
+            <Link
+              key={cat.name}
+              to={`/catalog/${encodeURIComponent(cat.name)}`}
+              className="surface-card p-4 flex items-center gap-4 hover:border-[var(--color-accent)] group"
+            >
+              <div className="w-20 h-20 rounded-xl bg-[#f1f5f9] overflow-hidden flex items-center justify-center shrink-0">
+                {cat.image ? (
+                  <img
+                    src={cat.image}
+                    alt={cat.name}
+                    loading="eager"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                ) : (
+                  <Layers className="w-7 h-7 text-[var(--color-accent)]" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="font-extrabold text-base text-[var(--color-ink)] truncate">{cat.name}</p>
+                <p className="text-xs text-[var(--color-muted)] mt-0.5">
+                  {cat.count > 0 ? `${cat.count} позиций` : 'Перейти в раздел'}
+                </p>
+              </div>
             </Link>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {categories.map((cat) => (
-              <Link
-                key={cat.name}
-                to={`/catalog/${encodeURIComponent(cat.name)}`}
-                className="surface-card p-3.5 sm:p-4 flex flex-col justify-between gap-3 hover:border-[var(--color-accent)] group"
-              >
-                <div className="w-full aspect-[4/3] rounded-xl bg-[#f1f5f9] overflow-hidden flex items-center justify-center">
-                  {cat.image ? (
-                    <img
-                      src={cat.image}
-                      alt={cat.name}
-                      loading="eager"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <Layers className="w-6 h-6 text-[var(--color-accent)]" />
-                  )}
-                </div>
-                <div>
-                  <p className="font-bold text-sm text-[var(--color-ink)] truncate">{cat.name}</p>
-                  <p className="text-xs text-[var(--color-muted)]">{cat.count} позиций</p>
-                </div>
-              </Link>
-            ))}
+          ))}
+        </div>
+        {brands.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             {brands.map((brand) => (
               <Link
                 key={brand}
                 to={`/catalog?brand=${encodeURIComponent(brand)}`}
-                className="surface-card p-3.5 sm:p-4 flex flex-col justify-between gap-3 hover:border-[var(--color-accent)] group"
+                className="surface-card p-4 flex items-center justify-between gap-4 hover:border-[var(--color-accent)] group"
               >
-                {getBrandArtwork(brand)}
-                <div>
-                  <p className="font-bold text-sm text-[var(--color-ink)] truncate">{brand}</p>
+                <div className="w-40 shrink-0">{getBrandArtwork(brand)}</div>
+                <div className="flex-1 min-w-0 text-right">
+                  <p className="font-extrabold text-base text-[var(--color-ink)] truncate">{brand}</p>
                   <p className="text-xs text-[var(--color-muted)]">
-                    {products.filter((p) => p.brand === brand).length} позиций
+                    {visibleProducts.filter((p) => p.brand === brand).length} позиций
                   </p>
                 </div>
               </Link>
             ))}
           </div>
-        </section>
-      )}
+        )}
+      </section>
       <section id="catalog" className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
@@ -236,7 +264,7 @@ export default function Home() {
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
-        {isLoading && products.length === 0 ? (
+        {isLoading && visibleProducts.length === 0 ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="surface-card p-4 h-72 animate-pulse bg-white" />
@@ -255,7 +283,7 @@ export default function Home() {
               Добавьте товары в админке или свяжитесь с менеджером для подбора препаратов PHARMACOM LABS и HILMA BIOCARE.
             </p>
             <div className="flex justify-center gap-3 pt-2">
-              <a href={settings.telegramBotUrl} target="_blank" rel="noreferrer" className="btn btn-telegram">
+              <a href={`https://t.me/${settings.telegramUsername}`} target="_blank" rel="noreferrer" className="btn btn-telegram">
                 <Send className="w-4 h-4" />
                 Написать в Telegram
               </a>
@@ -305,10 +333,10 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => handleBuyCombo(combo.name, combo.discountPrice)}
-                        className="btn btn-primary flex-1"
+                        className="btn btn-telegram flex-1"
                       >
-                        <MessageCircle className="w-4 h-4" />
-                        Заказать
+                        <Send className="w-4 h-4" />
+                        Заказать в Telegram
                       </button>
                       {settings.donationAlertsUrl && (
                         <button
@@ -327,6 +355,38 @@ export default function Home() {
           </div>
         </section>
       )}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <Link to="/reviews" className="surface-card p-6 sm:p-7 flex flex-col justify-between gap-4 hover:border-[var(--color-accent)] group">
+          <div className="space-y-2">
+            <div className="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
+              <MessageSquareQuote className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-extrabold text-[var(--color-ink)]">Отзывы покупателей</h2>
+            <p className="text-sm text-[var(--color-muted)] leading-relaxed">
+              Скриншоты реальных переписок, фото доставленных посылок и ветки на профильных форумах Ashops и Do4a.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-accent)] group-hover:underline">
+            Смотреть отзывы ({customerReviews.length})
+            <ArrowRight className="w-4 h-4" />
+          </span>
+        </Link>
+        <Link to="/tests" className="surface-card p-6 sm:p-7 flex flex-col justify-between gap-4 hover:border-[var(--color-accent)] group">
+          <div className="space-y-2">
+            <div className="w-11 h-11 rounded-2xl bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center">
+              <FlaskConical className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-extrabold text-[var(--color-ink)]">Тесты препаратов</h2>
+            <p className="text-sm text-[var(--color-muted)] leading-relaxed">
+              Результаты хроматографии сырья и независимые лабораторные анализы продукции PHARMACOM LABS и HILMA BIOCARE.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-accent)] group-hover:underline">
+            Смотреть тесты ({labTests.length})
+            <ArrowRight className="w-4 h-4" />
+          </span>
+        </Link>
+      </section>
       <section className="clinical-panel p-6 sm:p-10 lg:p-12 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#dce7e5] pb-6">
           <div>
@@ -357,24 +417,23 @@ export default function Home() {
             </div>
             <h3 className="font-bold text-base text-[var(--color-ink)]">Хроматография сырья</h3>
             <p className="text-sm text-[var(--color-muted)] leading-relaxed">
-              Всё сырьё проверяется до запуска в производство. Готовые препараты проходят лабораторный контроль — 100% точность без недоливов.
+              Всё сырьё проверяется до запуска в производство. Готовые препараты регулярно проходят лабораторный контроль без недоливов.
             </p>
           </div>
           <div className="space-y-2.5 bg-white rounded-2xl p-5 border border-[var(--color-border)] shadow-xs">
             <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
               <ExternalLink className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-base text-[var(--color-ink)]">Ветка на AnabolicShops</h3>
+            <h3 className="font-bold text-base text-[var(--color-ink)]">Ветки Ashops и Do4a</h3>
             <p className="text-sm text-[var(--color-muted)] leading-relaxed">
-              Открытая репутация и отзывы покупателей на профильном форуме.{' '}
-              <a
-                href={settings.forumUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[var(--color-accent)] font-semibold underline hover:text-[var(--color-accent-hover)]"
-              >
-                Открыть тему
-              </a>
+              Открытая репутация на профильных форумах:{' '}
+              <a href={settings.forumUrl} target="_blank" rel="noreferrer" className="text-[var(--color-accent)] font-semibold underline">
+                Ashops
+              </a>{' '}
+              и{' '}
+              <a href={settings.forumDo4aUrl} target="_blank" rel="noreferrer" className="text-[var(--color-accent)] font-semibold underline">
+                Do4a
+              </a>.
             </p>
           </div>
           <div className="space-y-2.5 bg-white rounded-2xl p-5 border border-[var(--color-border)] shadow-xs">
@@ -388,26 +447,47 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section className="surface-card p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
-            <Truck className="w-4 h-4" />
-            Доставка и оплата по Казахстану
+      <section className="surface-card p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
+              <Truck className="w-4 h-4" />
+              Оплата и доставка по Казахстану
+            </div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--color-ink)]">
+              Быстрая отправка по РК · Счёт выставляет менеджер
+            </h2>
+            <p className="text-sm sm:text-base text-[var(--color-muted)] leading-relaxed">
+              Курьерская доставка, пункты выдачи и Казпочта по всему Казахстану. При заказе от {formatKzt(settings.freeDeliveryThreshold)} доставка бесплатная. Менеджер выставляет счёт после оформления; доступна оплата картой и криптовалютой.
+            </p>
           </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--color-ink)]">
-            Отправка по всему Казахстану · Удобная оплата
-          </h2>
-          <p className="text-sm sm:text-base text-[var(--color-muted)] leading-relaxed">
-            Курьерская доставка, пункты выдачи и отправка по РК. При заказе от {formatKzt(settings.freeDeliveryThreshold)} доставка бесплатная. Оплата через Kaspi, перевод, карту или криптовалюту.
-          </p>
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <Link to="/delivery" className="btn btn-secondary rounded-full">
+              Оплата и доставка
+            </Link>
+            <Link to="/about" className="btn btn-primary rounded-full">
+              О нас
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-3 shrink-0">
-          <Link to="/delivery" className="btn btn-secondary rounded-full">
-            Подробнее о доставке
-          </Link>
-          <Link to="/about" className="btn btn-primary rounded-full">
-            О магазине
-          </Link>
+        <div className="border-t border-[var(--color-border)] pt-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)] mb-3">
+            Актуальные контакты и площадки
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {officialContacts.map((item) => (
+              <a
+                key={item.id}
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-[#f7f8f6] border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors text-sm"
+              >
+                <span className="font-bold text-[var(--color-ink)] truncate">{item.label}</span>
+                <span className="text-xs font-semibold text-[var(--color-accent)] shrink-0">{item.value}</span>
+              </a>
+            ))}
+          </div>
         </div>
       </section>
       {selectedProduct && (

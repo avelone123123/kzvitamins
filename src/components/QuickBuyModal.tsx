@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Zap, CheckCircle2, MessageCircle } from 'lucide-react';
+import { X, Zap, CheckCircle2, Send } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { getEdgeFunctionUrl, SUPABASE_ANON_KEY } from '../lib/supabase';
 import { formatKzt, formatPhoneInput, isValidKzPhone, trackAnalyticsEvent } from '../lib/utils';
@@ -46,7 +46,7 @@ export default function QuickBuyModal({ isOpen, onClose, item }: QuickBuyModalPr
           phone,
           city: 'Уточнить у клиента',
           delivery_method: 'Быстрый заказ (1 клик)',
-          payment_method: 'Уточнить у менеджера',
+          payment_method: 'Менеджер выставит счёт',
           items: [
             {
               id: item.id,
@@ -73,7 +73,7 @@ export default function QuickBuyModal({ isOpen, onClose, item }: QuickBuyModalPr
       setLoading(false);
     }
   };
-  const waText = `Здравствуйте! Быстрый заказ: ${item.name}${item.variantLabel ? ` (${item.variantLabel})` : ''} за ${formatKzt(item.price)}.${orderNumber ? ` Номер: ${orderNumber}.` : ''} Имя: ${name || 'не указано'}, тел: ${phone}`;
+  const tgText = `Здравствуйте! Быстрый заказ: ${item.name}${item.variantLabel ? ` (${item.variantLabel})` : ''} за ${formatKzt(item.price)}.${orderNumber ? ` Номер: ${orderNumber}.` : ''} Имя: ${name || 'не указано'}, тел: ${phone}`;
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4" onClick={onClose}>
       <div className="overlay-backdrop" />
@@ -99,17 +99,17 @@ export default function QuickBuyModal({ isOpen, onClose, item }: QuickBuyModalPr
               Номер заказа: <span className="price text-[var(--color-ink)]">{orderNumber}</span>
             </p>
             <p className="text-sm text-[var(--color-muted)]">
-              Менеджер свяжется с вами в ближайшее время и рассчитает финальную стоимость с учётом скидки.
+              Менеджер свяжется с вами в ближайшее время и выставит счёт с учётом скидки.
             </p>
             <div className="flex flex-col gap-2 pt-2">
               <a
-                href={`https://wa.me/${settings.whatsappPhone}?text=${encodeURIComponent(waText)}`}
+                href={`https://t.me/${settings.telegramUsername}?text=${encodeURIComponent(tgText)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-whatsapp w-full"
+                className="btn btn-telegram w-full"
               >
-                <MessageCircle className="w-4 h-4" />
-                Написать в WhatsApp
+                <Send className="w-4 h-4" />
+                Написать в Telegram
               </a>
               <button type="button" onClick={onClose} className="btn btn-secondary w-full">
                 Закрыть

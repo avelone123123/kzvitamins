@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ShoppingCart, Zap, MessageCircle, Send, Star, Bell, CheckCircle2, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { ShoppingCart, Zap, Send, Star, Bell, CheckCircle2, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { formatKzt, formatPhoneInput, trackAnalyticsEvent } from '../lib/utils';
 import ProductCard from '../components/ProductCard';
@@ -9,7 +9,7 @@ export default function ProductPage() {
   const { slug } = useParams();
   const { products, isLoading, hasFetched, addToCart, settings, submitStockAlert } = useStore();
   const product = useMemo(
-    () => products.find((p) => p.slug === slug || p.id === slug),
+    () => products.find((p) => (p.slug === slug || p.id === slug) && p.isVisible !== false),
     [products, slug],
   );
   const [activePhoto, setActivePhoto] = useState(0);
@@ -59,7 +59,7 @@ export default function ProductPage() {
       <div className="surface-card p-10 text-center space-y-4 max-w-lg mx-auto my-8">
         <h1 className="text-2xl font-bold text-[var(--color-ink)]">Товар не найден</h1>
         <p className="text-sm text-[var(--color-muted)]">
-          Возможно, ссылка устарела или каталог ещё загружается.
+          Возможно, ссылка устарела или товар временно снят с витрины.
         </p>
         <Link to="/catalog" className="btn btn-primary rounded-full">
           <ArrowLeft className="w-4 h-4" />
@@ -78,7 +78,7 @@ export default function ProductPage() {
   const displayPrice = activeVariant ? activeVariant.price : product.price;
   const isOut = product.stockStatus === 'out_of_stock';
   const related = products
-    .filter((p) => p.id !== product.id && (p.category === product.category || p.brand === product.brand))
+    .filter((p) => p.isVisible !== false && p.id !== product.id && (p.category === product.category || p.brand === product.brand))
     .slice(0, 4);
   const schemaJson = {
     '@context': 'https://schema.org',
@@ -115,7 +115,7 @@ export default function ProductPage() {
     });
     if (ok) setRestockSent(true);
   };
-  const waText = `Здравствуйте! Интересует ${product.name}${activeVariant ? ` (${activeVariant.label})` : ''} за ${formatKzt(displayPrice)}.`;
+  const tgText = `Здравствуйте! Интересует ${product.name}${activeVariant ? ` (${activeVariant.label})` : ''} за ${formatKzt(displayPrice)}.`;
   return (
     <div className="space-y-10 pb-24 md:pb-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaJson) }} />
@@ -188,7 +188,8 @@ export default function ProductPage() {
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-[var(--color-ink)] leading-tight">
               {product.name}
             </h1>
-            <div className="flex items-center gap-4 mt-2 text-sm text-[var(--color-muted)]">
+            <div className="flex items-center gap-4 mt-2 text-sm text-[var(--color-muted)] flex-wrap">
+              {product.sku && <span className="price">Арт. {product.sku}</span>}
               {product.packing && <span>Фасовка: {product.packing}</span>}
               {product.goal && <span>Цель: {product.goal}</span>}
               <span className="inline-flex items-center gap-1 text-amber-600 font-bold">
@@ -230,14 +231,17 @@ export default function ProductPage() {
           {isOut ? (
             restockSent ? (
               <div className="flex items-center gap-2 p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-sm font-semibold">
-                <CheckCircle2 className="w-5 h-5" />
-                Уведомление оформлено! Мы напишем, как только позиция поступит.
+                <CheckCircle2 className="w-5 h-5 shrink-0" />
+                Заявка сохранена! Когда препарат появится в наличии, мы отправим уведомление на ваш контакт.
               </div>
             ) : (
               <form onSubmit={handleRestock} className="surface-card p-5 space-y-3">
                 <p className="font-bold text-sm flex items-center gap-2 text-[var(--color-ink)]">
                   <Bell className="w-4 h-4 text-[var(--color-accent)]" />
-                  Товар временно закончился — сообщить о поступлении
+                  Товар временно закончился — уведомить о поступлении
+                </p>
+                <p className="text-xs text-[var(--color-muted)]">
+                  Оставьте Email или Telegram @username: ваша заявка попадает менеджеру и в список автоматической рассылки при пополнении склада.
                 </p>
                 <div className="flex gap-2">
                   <input
@@ -247,12 +251,12 @@ export default function ProductPage() {
                       const v = e.target.value;
                       setRestockContact(v.startsWith('+') || /^\d/.test(v) ? formatPhoneInput(v) : v);
                     }}
-                    placeholder="+7 (7XX) XXX-XX-XX или Telegram"
+                    placeholder="Email (name@mail.kz) или Telegram @username"
                     className="input-field"
                     required
                   />
                   <button type="submit" className="btn btn-primary shrink-0">
-                    Сообщить
+                    Уведомить
                   </button>
                 </div>
               </form>
@@ -269,26 +273,15 @@ export default function ProductPage() {
                   Купить в 1 клик
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <a
-                  href={`https://wa.me/${settings.whatsappPhone}?text=${encodeURIComponent(waText)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-whatsapp rounded-full"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  WhatsApp
-                </a>
-                <a
-                  href={`https://t.me/${settings.telegramUsername}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-telegram rounded-full"
-                >
-                  <Send className="w-4 h-4" />
-                  Telegram
-                </a>
-              </div>
+              <a
+                href={`https://t.me/${settings.telegramUsername}?text=${encodeURIComponent(tgText)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-telegram w-full rounded-full"
+              >
+                <Send className="w-4 h-4" />
+                Задать вопрос в Telegram (@{settings.telegramUsername})
+              </a>
             </div>
           )}
           <div className="surface-card p-4 bg-[#f7f8f6] flex items-center gap-3 text-sm text-[var(--color-ink)]">
@@ -338,12 +331,12 @@ export default function ProductPage() {
         </div>
         {activeTab === 'about' && (
           <div className="text-base text-[var(--color-ink)] leading-relaxed whitespace-pre-line">
-            {product.description || 'Подробное описание уточняйте у менеджера в Telegram или WhatsApp.'}
+            {product.description || 'Подробное описание уточняйте у менеджера в Telegram.'}
           </div>
         )}
         {activeTab === 'dosage' && (
           <div className="text-base text-[var(--color-ink)] leading-relaxed whitespace-pre-line">
-            {product.dosage || 'Рекомендации по приёму зависят от ваших целей и опыта. Напишите нашему специалисту для подбора схемы.'}
+            {product.dosage || 'Рекомендации по приёму зависят от ваших целей и опыта. Напишите нашему специалисту в Telegram для подбора схемы.'}
           </div>
         )}
         {activeTab === 'composition' && (
@@ -376,9 +369,17 @@ export default function ProductPage() {
               ))
             ) : (
               <p className="text-sm text-[var(--color-muted)]">
-                Отзывы покупателей и обсуждение продукции доступны на нашей ветке{' '}
+                Реальные скриншоты отзывов покупателей собраны в разделе{' '}
+                <Link to="/reviews" className="text-[var(--color-accent)] underline font-semibold">
+                  Отзывы
+                </Link>
+                , а также на форумах{' '}
                 <a href={settings.forumUrl} target="_blank" rel="noreferrer" className="text-[var(--color-accent)] underline">
-                  AnabolicShops
+                  Ashops
+                </a>{' '}
+                и{' '}
+                <a href={settings.forumDo4aUrl} target="_blank" rel="noreferrer" className="text-[var(--color-accent)] underline">
+                  Do4a
                 </a>.
               </p>
             )}

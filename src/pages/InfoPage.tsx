@@ -1,14 +1,15 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Send, ExternalLink, ShieldCheck, Truck, RefreshCw, FileText } from 'lucide-react';
+import { Send, ExternalLink, ShieldCheck, Truck, RefreshCw, FileText, Radio, FlaskConical, MessageSquareQuote } from 'lucide-react';
 import { useStore } from '../store/useStore';
+import { buildOfficialContacts } from '../lib/mappers';
 import { formatKzt } from '../lib/utils';
 export type InfoPageKind = 'delivery' | 'about' | 'contacts' | 'returns' | 'privacy' | 'offer';
 interface InfoPageProps {
   kind: InfoPageKind;
 }
 const INFO_TITLES: Record<InfoPageKind, string> = {
-  delivery: 'Доставка и оплата',
+  delivery: 'Оплата и доставка',
   about: 'О магазине KZVitamins',
   contacts: 'Контакты',
   returns: 'Возврат и обмен',
@@ -17,6 +18,7 @@ const INFO_TITLES: Record<InfoPageKind, string> = {
 };
 export default function InfoPage({ kind }: InfoPageProps) {
   const { settings } = useStore();
+  const officialContacts = buildOfficialContacts(settings);
   useEffect(() => {
     document.title = `${INFO_TITLES[kind]} — KZVitamins`;
   }, [kind]);
@@ -42,18 +44,22 @@ export default function InfoPage({ kind }: InfoPageProps) {
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-[#f7f8f6] border border-[var(--color-border)] space-y-1.5">
-                <p className="font-bold">2. Ветка на AnabolicShops</p>
+                <p className="font-bold">2. Ветки на Ashops и Do4a</p>
                 <p className="text-sm text-[var(--color-muted)]">
-                  Подтверждённая репутация и живые отзывы:{' '}
+                  Открытая репутация и живые отзывы:{' '}
                   <a href={settings.forumUrl} target="_blank" rel="noreferrer" className="text-[var(--color-accent)] underline">
-                    chat.ashops.net/threads/13728
-                  </a>
+                    Ashops
+                  </a>{' '}
+                  и{' '}
+                  <a href={settings.forumDo4aUrl} target="_blank" rel="noreferrer" className="text-[var(--color-accent)] underline">
+                    Do4a
+                  </a>.
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-[#f7f8f6] border border-[var(--color-border)] space-y-1.5">
                 <p className="font-bold">3. Хроматография и контроль</p>
                 <p className="text-sm text-[var(--color-muted)]">
-                  Всё сырьё проверяется методом хроматографии до запуска в производство, готовые препараты регулярно проходят лабораторный контроль. Состав на 100% соответствует заявленному. Никаких недоливов или сниженной концентрации.
+                  Всё сырьё проверяется методом хроматографии до запуска в производство, готовые препараты регулярно проходят лабораторный контроль. Состав на 100% соответствует заявленному.
                 </p>
               </div>
               <div className="p-4 rounded-2xl bg-[#f7f8f6] border border-[var(--color-border)] space-y-1.5">
@@ -62,6 +68,16 @@ export default function InfoPage({ kind }: InfoPageProps) {
                   С нами работают сотни постоянных покупателей — от любителей до профессиональных атлетов. Вы платите не только за премиальный продукт, но и за контроль его качества.
                 </p>
               </div>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/tests" className="btn btn-primary rounded-full">
+                <FlaskConical className="w-4 h-4" />
+                Тесты препаратов
+              </Link>
+              <Link to="/reviews" className="btn btn-secondary rounded-full">
+                <MessageSquareQuote className="w-4 h-4" />
+                Отзывы покупателей
+              </Link>
             </div>
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900 font-semibold">
               ВНИМАНИЕ! Весь декабрь действует 10% скидка на всю линейку препаратов (промокод DEC10). Финальный расчёт вы получите у менеджера после оформления заказа.
@@ -75,7 +91,7 @@ export default function InfoPage({ kind }: InfoPageProps) {
               <div>
                 <h2 className="font-bold text-lg">Способы доставки по Казахстану</h2>
                 <p className="text-[var(--color-muted)] mt-1">
-                  Отправляем заказы курьером, через пункты выдачи и Казпочтой по всему Казахстану. Стандартная стоимость доставки — {formatKzt(settings.deliveryFee)}. При заказе от {formatKzt(settings.freeDeliveryThreshold)} доставка бесплатная.
+                  Отправляем заказы курьером, через пункты выдачи (СДЭК / InDrive) и Казпочтой по всему Казахстану. Стандартная стоимость доставки — {formatKzt(settings.deliveryFee)}. При заказе от {formatKzt(settings.freeDeliveryThreshold)} доставка бесплатная.
                 </p>
               </div>
             </div>
@@ -84,9 +100,9 @@ export default function InfoPage({ kind }: InfoPageProps) {
               <div>
                 <h2 className="font-bold text-lg">Способы оплаты</h2>
                 <ul className="list-disc pl-5 text-[var(--color-muted)] mt-1 space-y-1">
-                  <li>Kaspi Pay / Kaspi QR (реквизиты или счёт выставляет менеджер после подтверждения)</li>
-                  <li>Оплата банковской картой или криптовалютой</li>
-                  <li>Наличные при получении (по согласованию в городе отправки)</li>
+                  <li>Менеджер выставит счёт после подтверждения заказа в Telegram</li>
+                  <li>Оплата банковской картой</li>
+                  <li>Криптовалюта (USDT)</li>
                 </ul>
               </div>
             </div>
@@ -95,81 +111,32 @@ export default function InfoPage({ kind }: InfoPageProps) {
         {kind === 'contacts' && (
           <div className="space-y-5">
             <p className="text-[var(--color-muted)]">
-              Свяжитесь с нами удобным способом для консультации, подбора препаратов или проверки актуального адреса сайта:
+              Актуальные официальные контакты KZVitamins для заказа, консультаций и проверки достоверности ссылок:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <a
-                href={`https://wa.me/${settings.whatsappPhone}`}
-                target="_blank"
-                rel="noreferrer"
-                className="surface-card p-4 flex items-center gap-3 hover:border-emerald-500"
-              >
-                <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                  <Phone className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="font-bold text-sm">WhatsApp</p>
-                  <p className="text-sm text-[var(--color-muted)]">+7 747 951 3923</p>
-                </div>
-              </a>
-              <a
-                href={`https://t.me/${settings.telegramUsername}`}
-                target="_blank"
-                rel="noreferrer"
-                className="surface-card p-4 flex items-center gap-3 hover:border-sky-500"
-              >
-                <div className="w-10 h-10 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                  <Send className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="font-bold text-sm">Telegram (магазин)</p>
-                  <p className="text-sm text-[var(--color-muted)]">t.me/{settings.telegramUsername}</p>
-                </div>
-              </a>
-              <a
-                href={settings.telegramBotUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="surface-card p-4 flex items-center gap-3 hover:border-sky-500"
-              >
-                <div className="w-10 h-10 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                  <Send className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="font-bold text-sm">Бот с новыми контактами и поддержкой</p>
-                  <p className="text-sm text-[var(--color-muted)]">@kzvitamins_pro_bot</p>
-                </div>
-              </a>
-              <a
-                href={`https://instagram.com/${settings.instagramHandle}`}
-                target="_blank"
-                rel="noreferrer"
-                className="surface-card p-4 flex items-center gap-3 hover:border-amber-500"
-              >
-                <div className="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                  <ExternalLink className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="font-bold text-sm">Instagram</p>
-                  <p className="text-sm text-[var(--color-muted)]">@{settings.instagramHandle}</p>
-                </div>
-              </a>
-              {settings.forumUrl && (
+              {officialContacts.map((item) => (
                 <a
-                  href={settings.forumUrl}
+                  key={item.id}
+                  href={item.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="surface-card p-4 flex items-center gap-3 sm:col-span-2 hover:border-[var(--color-accent)]"
+                  className="surface-card p-4 flex items-center gap-3 hover:border-[var(--color-accent)] transition-colors"
                 >
                   <div className="w-10 h-10 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)] flex items-center justify-center shrink-0">
-                    <ExternalLink className="w-5 h-5" />
+                    {item.kind === 'bot' ? (
+                      <Radio className="w-5 h-5" />
+                    ) : item.kind === 'telegram' || item.kind === 'channel' ? (
+                      <Send className="w-5 h-5" />
+                    ) : (
+                      <ExternalLink className="w-5 h-5" />
+                    )}
                   </div>
-                  <div>
-                    <p className="font-bold text-sm">Ветка на форуме AnabolicShops</p>
-                    <p className="text-sm text-[var(--color-muted)]">{settings.forumUrl}</p>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-[var(--color-ink)]">{item.label}</p>
+                    <p className="text-sm text-[var(--color-accent)] truncate">{item.value}</p>
                   </div>
                 </a>
-              )}
+              ))}
             </div>
           </div>
         )}
@@ -182,7 +149,7 @@ export default function InfoPage({ kind }: InfoPageProps) {
               </p>
             </div>
             <p>
-              При получении посылки рекомендуем снять видео распаковки. Если обнаружен брак упаковки, пересорт или повреждение при транспортировке, свяжитесь с менеджером в течение 24 часов через Telegram или WhatsApp для оперативной замены или возврата.
+              При получении посылки рекомендуем снять видео распаковки. Если обнаружен брак упаковки, пересорт или повреждение при транспортировке, свяжитесь с менеджером в течение 24 часов через Telegram (@{settings.telegramUsername}) для оперативной замены или возврата.
             </p>
             <p>
               Вскрытая или повреждённая покупателем продукция надлежащего качества возврату и обмену не подлежит.
@@ -199,14 +166,14 @@ export default function InfoPage({ kind }: InfoPageProps) {
               Мы собираем только данные, необходимые для оформления и доставки вашего заказа: имя, номер телефона, город и адрес доставки, а также технические UTM-метки для оценки качества рекламы.
             </p>
             <p>
-              Персональные данные не передаются третьим лицам, за исключением служб доставки в объёме, необходимом для вручения посылки. По запросу в мессенджер ваши контактные данные могут быть удалены из истории заказов.
+              Персональные данные не передаются третьим лицам, за исключением служб доставки в объёме, необходимом для вручения посылки. По запросу в Telegram ваши контактные данные могут быть удалены из истории заказов.
             </p>
           </div>
         )}
         {kind === 'offer' && (
           <div className="space-y-4 text-sm sm:text-base text-[var(--color-muted)] leading-relaxed">
             <p>
-              Настоящая публичная оферта определяет условия дистанционного оформления заказов на сайте KZVitamins.
+              Настоящая публичная оферта определяет условия дистанционного оформления заказов на сайте KZVitamins (kzvitamins.com).
             </p>
             <p>
               Оформляя заказ через корзину или быстрый заказ, покупатель подтверждает актуальность указанных контактных данных и согласие с условиями доставки, оплаты и возврата, опубликованными на сайте.

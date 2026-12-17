@@ -14,6 +14,7 @@ export interface ProductReview {
 }
 export interface Product {
   id: string;
+  sku: string;
   slug: string;
   name: string;
   brand: string;
@@ -29,6 +30,7 @@ export interface Product {
   oldPrice?: number;
   stock: number;
   stockStatus: StockStatus;
+  isVisible: boolean;
   imageUrl: string;
   images: string[];
   isHit: boolean;
@@ -80,11 +82,12 @@ export interface SiteSettings {
   promoBannerText: string;
   promoBannerActive: boolean;
   footerText: string;
-  whatsappPhone: string;
   telegramUsername: string;
+  telegramChannelUrl: string;
   telegramBotUrl: string;
   instagramHandle: string;
   forumUrl: string;
+  forumDo4aUrl: string;
   email: string;
   freeDeliveryThreshold: number;
   deliveryFee: number;
@@ -99,7 +102,7 @@ export interface BridgeContactItem {
   label: string;
   subtitle: string;
   url: string;
-  kind: 'whatsapp' | 'telegram' | 'bot' | 'instagram' | 'forum' | 'phone' | 'email' | 'link';
+  kind: 'telegram' | 'channel' | 'bot' | 'instagram' | 'forum' | 'email' | 'link';
 }
 export interface BridgeSettings {
   brandName: string;
@@ -108,14 +111,13 @@ export interface BridgeSettings {
   primaryShopUrl: string;
   backupShopUrl: string;
   autoFallback: boolean;
-  whatsappUrl: string;
-  whatsappLabel: string;
   telegramShopUrl: string;
+  telegramChannelUrl: string;
   telegramBotUrl: string;
   instagramUrl: string;
   instagramHandle: string;
   forumUrl: string;
-  phone: string;
+  forumDo4aUrl: string;
   email: string;
   contactsJson: BridgeContactItem[];
 }
@@ -147,6 +149,8 @@ export interface StockAlertRecord {
   productName: string;
   contact: string;
   kind: 'restock' | 'first_order_discount';
+  processed: boolean;
+  notifiedAt?: string;
   createdAt: string;
 }
 export interface ClickEventRecord {
@@ -157,5 +161,25 @@ export interface ClickEventRecord {
   utmSource: string;
   utmMedium: string;
   utmCampaign: string;
+  createdAt: string;
+}
+export interface CustomerReviewItem {
+  id: string;
+  author: string;
+  caption: string;
+  imageUrl: string;
+  sourceLabel: string;
+  sortOrder: number;
+  createdAt: string;
+}
+export interface LabTestItem {
+  id: string;
+  title: string;
+  brand: string;
+  productName: string;
+  resultSummary: string;
+  imageUrl: string;
+  testDate: string;
+  sortOrder: number;
   createdAt: string;
 }

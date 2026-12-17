@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, MessageCircle, Send, ShoppingBag, Tag, Truck, ArrowLeft, CreditCard, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Send, ShoppingBag, Tag, Truck, ArrowLeft, CreditCard, ShieldCheck, Copy } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { formatKzt, formatPhoneInput, isValidKzPhone, trackAnalyticsEvent } from '../lib/utils';
 const DELIVERY_OPTIONS = [
   'Курьер по городу / РК',
   'Пункт выдачи (СДЭК / InDrive)',
   'Казпочта по Казахстану',
-  'Самовывоз (по согласованию)',
 ];
 const PAYMENT_OPTIONS = [
-  'Kaspi Pay / Kaspi QR (менеджер выставит счёт)',
-  'Наличные при получении',
-  'Банковская карта / Crypto',
+  'Менеджер выставит счёт',
+  'Банковская карта',
+  'Криптовалюта (USDT)',
 ];
 export default function Checkout() {
   const {
@@ -39,6 +38,7 @@ export default function Checkout() {
   const [promoMsg, setPromoMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [copiedOrder, setCopiedOrder] = useState(false);
   const [completedSnapshot, setCompletedSnapshot] = useState<{
     orderNumber: string;
     total: number;
@@ -78,7 +78,7 @@ export default function Checkout() {
       setError('Введите корректный телефон в формате +7 (7XX) XXX-XX-XX');
       return;
     }
-    if (!deliveryMethod.toLowerCase().includes('самовывоз') && !address.trim()) {
+    if (!address.trim()) {
       setError('Укажите адрес доставки или пункт выдачи');
       return;
     }
@@ -124,7 +124,7 @@ export default function Checkout() {
           Номер вашего заказа: <span className="price text-[var(--color-ink)] text-lg">{orderNo}</span>
         </p>
         <p className="text-sm text-[var(--color-muted)] max-w-md mx-auto leading-relaxed">
-          Предварительная сумма: <span className="price text-[var(--color-ink)]">{formatKzt(finalTotal)}</span>. Финальный расчёт с учётом акций и подтверждение отправки вы получите у менеджера.
+          Предварительная сумма: <span className="price text-[var(--color-ink)]">{formatKzt(finalTotal)}</span>. Менеджер выставит счёт с учётом акций и подтвердит отправку в Telegram.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
           <a
@@ -134,19 +134,22 @@ export default function Checkout() {
             className="btn btn-telegram px-6 py-3.5 rounded-full"
           >
             <Send className="w-4 h-4" />
-            Написать в Telegram
+            Написать в Telegram (@{settings.telegramUsername})
           </a>
-          <a
-            href={`https://wa.me/${settings.whatsappPhone}?text=${encodeURIComponent(msg)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-whatsapp px-6 py-3.5 rounded-full"
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard?.writeText(orderNo);
+              setCopiedOrder(true);
+              setTimeout(() => setCopiedOrder(false), 1800);
+            }}
+            className="btn btn-secondary px-5 py-3.5 rounded-full"
           >
-            <MessageCircle className="w-4 h-4" />
-            Открыть WhatsApp
-          </a>
+            <Copy className="w-4 h-4" />
+            {copiedOrder ? 'Скопировано' : 'Скопировать номер'}
+          </button>
         </div>
-        {settings.donationAlertsUrl && paymentMethod.includes('Crypto') && (
+        {settings.donationAlertsUrl && paymentMethod.includes('Крипто') && (
           <div className="pt-2">
             <button
               type="button"
@@ -193,7 +196,7 @@ export default function Checkout() {
         <form onSubmit={handleSubmit} className="lg:col-span-7 surface-card p-5 sm:p-7 space-y-6">
           <div className="space-y-4">
             <h2 className="text-base font-extrabold uppercase tracking-wider text-[var(--color-ink)] border-b border-[var(--color-border)] pb-2.5">
-              1. Контактные данные
+              1. Контактные данные и доставка
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -297,14 +300,14 @@ export default function Checkout() {
             </div>
           </div>
           <div>
-            <label htmlFor="checkout-comment" className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Комментарий к заказу</label>
+            <label htmlFor="checkout-comment" className="block text-sm font-semibold text-[var(--color-ink)] mb-1">Комментарий к заказу (или @telegram для связи)</label>
             <textarea
               id="checkout-comment"
               name="comment"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               className="input-field min-h-[84px]"
-              placeholder="Удобное время доставки или вопрос менеджеру"
+              placeholder="Ваш @telegram, удобное время доставки или вопрос менеджеру"
             />
           </div>
           {error && <p className="text-sm font-semibold text-[var(--color-danger)]">{error}</p>}
