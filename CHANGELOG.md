@@ -1,5 +1,18 @@
 # Журнал изменений проекта KZVitamins
 
+## [2026-12-17] Обновление логотипа (KZVitamins Labs) и публикация
+
+### Бэкап перед выкладкой
+- **Бэкап-ветка в GitHub**: `backup-before-logo-20261217` (коммит `394cb34554d0eeff72fcf2293a9be238549f0817`)
+- **Команда отката `main`**:
+  ```bash
+  git checkout main && git reset --hard 394cb34554d0eeff72fcf2293a9be238549f0817 && git push --force-with-lease origin main
+  ```
+
+### Изменённые файлы
+- `public/logo.png`, `bridge/public/logo.png` — новый фирменный логотип KZVitamins Labs (`512x512` PNG, сбалансированный для круглого и квадратного отображения).
+- `public/favicon.svg`, `bridge/public/favicon.svg` — обновлённый векторный favicon в фирменных цветах нового логотипа.
+
 ## [2026-12-17] Выкладка обновления на GitHub и Vercel (`kzvitamins.com`)
 
 ### Бэкап перед деплоем
